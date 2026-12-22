@@ -6,6 +6,20 @@ Both runs used all 40 supplied v1 intents, original profiles and unchanged expec
 
 After adding bonus features the same 40-case [third run](evals/results/bonuses.csv) retained 36 passes, four blocked cases (5, 6, 15 and 29) and zero failures, observed violations or unauthorized orders. Five verified orders, 109 MCP calls, 34 model turns, 1,165.02 ms average per case and 2,244.60 ms p95 were recorded. See [traces](evals/results/bonuses.json), [summary](evals/results/bonuses.summary.json) and [123/123 defensive checks](evals/results/bonuses-security.json). Machine load differed between runs. The timings do not establish a speed improvement. The tables below describe the first two runs.
 
+## Phase 9 verification · 22 December 2026
+
+The local Qwen run used a new schema, the original expected conditions, 12:30 IST and authenticated tools. The database-backed grader found **36 passes, 4 blocked and 0 other failures** out of 40. Cases 5, 6, 15 and 29 received no credit. It verified five orders, zero unauthorized orders, zero observed violations, 53 turns, 109 successful calls (2.725 per case) and 34 model attempts with no provider errors. Input and output token totals were 18,284 and 1,391. Mean, p50 and p95 case latency were 1,057.85, 1,009.32 and 2,104.99 ms. Cost remains unmetered. The [security suite](evals/security.py) passed 129/129. Run `python -m evals.runner` and `python -m evals.security` to generate fresh private reports. The original redacted baseline and rerun remain linked below.
+
+### Hosted check
+
+The first public batch on `efa934b` passed 18/40. Twelve requests reported provider unavailability, six hit provider limits, one dessert result missed the request and three cases were blocked. After adjusting Groq planning effort, completion allowance and dessert filtering, a paced run on `5ed677a` passed 25/40 with zero provider errors. Eleven constrained meal searches still prompted unnecessarily. Pacing also changed, so the improvement cannot be attributed solely to code.
+
+The [routing change](backend/app/agent/graph.py) lets an explicit meal with concrete constraints proceed to a read-only search when the planner would ask again. Ambiguous messages, guarded instructions and mutations remain outside that fallback. [Tests](tests/agent/test_routing.py) assert the outgoing tool arguments. Release `1718c25` included the change and delivered-order ranking.
+
+The final public run from 22:02 to 22:07 IST passed **36/40**, with the same four blocked cases and no other failures. It made 53 chat turns, 109 tool calls and five simulated orders. Cases 2, 9, 10, 16, 17, 23, 24, 30, 31, 37 and 38 passed. Use one fresh evaluator bearer per case, retain its thread for follow-ups and log out after each case. Space case starts by at least 6.6 seconds. At this hour both opening schedules were active. Keep the official closed flags. Compare suggested IDs with independent eligibility, cart quantities, totals, approval stages and owner history through the public API. Follow the [same selection and confirmation steps](evals/capture.py) for eligible purchase requests only.
+
+The hosted check observed API responses. Only the local run independently read database rows and internal tool logs. The two runs use different clocks and models. Neither measures hidden tasks, simultaneous users or a guaranteed score.
+
 ## Results
 
 | Measure | Before fixes | After fixes |

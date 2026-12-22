@@ -2,7 +2,26 @@
 
 [GitHub repository](https://github.com/jonnalagaddalakshmisaimadhu/twiggy-genie) · [Project progress](PROGRESS.md) · [Vercel and Render setup](DEPLOYMENT.md) · [Development workflow](AGENTS.md)
 
-A simulated food-ordering application for India AI Open, AI Engineer Build. The responsive Genie web interface connects to the LangGraph agent, which uses the same authenticated Streamable HTTP MCP server as external clients. The browser and MCP share PostgreSQL, catalog search, checkout, tracking and safety checks. All 40 official sample intents were run locally. Public hosting remains pending. No real orders or payments are made.
+[Open Twiggy Genie](https://twiggy-genie-blue.vercel.app/) · [API readiness](https://twiggy-genie-api-sv1b.onrender.com/ready) · [Streamable HTTP MCP](https://twiggy-genie-api-sv1b.onrender.com/mcp)
+
+A simulated food-ordering application for India AI Open, AI Engineer Build. The responsive Genie web interface connects to the LangGraph agent, which uses the same authenticated Streamable HTTP MCP server as external clients. The browser and MCP share PostgreSQL, catalog search, checkout, tracking and safety checks. See the [local evaluation](EVALUATION.md) and [hosted checks](DEPLOYMENT.md). No real orders or payments are made. The free backend may take time to wake up. Use test data. Free-form chat messages go to Groq. The MCP endpoint requires a bearer token and a compatible client.
+
+## Demo and implementation status
+
+Try **Find a vegetarian dinner under ₹500** during service hours. Choose a result, edit the quantity and review the total. Approve only the displayed simulated order. Open **Orders** to track or cancel before preparation. If there is no eligible match, change the request or try when the restaurant is open.
+
+The guest session needs no password. For a persistent test login, sign up with a unique synthetic address such as `genie-demo-<random>@example.com`, a new private password and fictional delivery details. Log out and use the same credentials to test history. Each evaluator can create an independent session. Never publish a reusable demo password.
+
+| Area | Verified behavior |
+| --- | --- |
+| M1 and M2 | Per-user auth, PostgreSQL, official catalog, price and ETA calculation, carts, order history and simulated delivery |
+| M3 | Inspector discovered 13 tools including all eight required tools and completed a hosted checkout |
+| M4 and M5 | LangGraph calls the same MCP interface, clarifies missing details and requires approval. Server checks eligibility, limits, replay and extra consent above ₹2,000 |
+| M6 | 40 supplied intents exercised. 36 strict passes and four blocked by the supplied conditions |
+| G1 and G3 | Streaming replies, actual tool events, synchronized cart and order timeline |
+| G2 | [Delivery history](backend/app/agent/preferences.py) can improve ranking among already eligible suggestions in the current city |
+
+React, TypeScript and Vite serve the interface. FastAPI hosts REST, SSE and the Python MCP SDK. SQLAlchemy, Alembic and PostgreSQL store state. LangGraph uses Groq on Render and Ollama locally. See the [delivery report and open risks](AUDIT.md), [walkthrough](WALKTHROUGH_PREP.md), [architecture](ARCHITECTURE.md) and [AI usage log](AI_USAGE_LOG.md).
 
 ## Local setup
 
@@ -59,6 +78,10 @@ See [implementation and safeguards](ARCHITECTURE.md#bonus-features) and [verific
 
 ## Try the API
 
+**Why does opening /mcp show invalid_token?** A browser address-bar request has no bearer. HTTP 401 is expected and waiting cannot authenticate it. Use [readiness](https://twiggy-genie-api-sv1b.onrender.com/ready) to check service availability. A temporary cold-start 503 can clear after startup. Then create an evaluator session and use a Streamable HTTP client. Keep secrets out of links and screenshots.
+
+For the live service use `$api = "https://twiggy-genie-api-sv1b.onrender.com/api"` instead of the local assignment below. The request body is identical. The [Inspector example](#reproduce-the-real-client-test) derives the matching endpoint from that value.
+
 Open [interactive API docs](http://127.0.0.1:8000/docs). [Readiness](http://127.0.0.1:8000/ready) checks the catalog counts. Each token request creates a separate user without registration. The exact success body is `{"token":"<bearer-token>"}`. Keep the token out of logs and shell history.
 
 ```powershell
@@ -100,14 +123,14 @@ $py = ".\.venv\Scripts\python.exe"
 & $py -m pytest -q -s tests/mcp/test_inspector.py
 ```
 
-Inspector discovered 13 tools, searched for Mysore Masala Dosa, fetched R001, added D0001, checked the cart and preview, submitted a scripted approval for ₹343, placed the simulated order, tracked it and cancelled it. The test checks that REST history contains exactly one cancelled order. A fixed test clock keeps this restaurant open. The test exercises the protocol and server state transitions. It cannot demonstrate human interaction or public proxy behavior.
+Inspector discovered 13 tools, searched for Mysore Masala Dosa, fetched R001, added D0001, checked the cart and preview, submitted a scripted approval for ₹343, placed the simulated order, tracked it and cancelled it. The test checks that REST history contains exactly one cancelled order. A fixed test clock keeps this restaurant open. The test exercises the protocol and server state transitions. The [public run](DEPLOYMENT.md) repeated the sequence over HTTPS with the live clock. Scripted approvals test state transitions. An external client must still obtain real consent.
 
-For a manual discovery call against the running local server, reuse `$headers` from **Try the API** in the same shell. The [stdin helper](tools/inspector/private-input.mjs) passes private values to the CLI in memory so credentials and confirmation IDs stay off the operating system command line.
+For a manual discovery call against your chosen server, reuse `$headers` from **Try the API** in the same shell. The [stdin helper](tools/inspector/private-input.mjs) passes private values to the CLI in memory so credentials and confirmation IDs stay off the operating system command line.
 
 ```powershell
 $preload = ([Uri](Resolve-Path .\tools\inspector\private-input.mjs).Path).AbsoluteUri
 $cli = ".\tools\inspector\node_modules\@modelcontextprotocol\inspector\clients\launcher\build\index.js"
-$endpoint = "http://127.0.0.1:8000/mcp"
+$endpoint = ([Uri]$api).GetLeftPart([System.UriPartial]::Authority) + "/mcp"
 @{authorization=$headers.Authorization;args=$null} | ConvertTo-Json -Compress | node --import $preload $cli --cli $endpoint --transport http --format json --method tools/list
 @{authorization=$headers.Authorization;args=@{restaurant_id="R001"}} | ConvertTo-Json -Compress | node --import $preload $cli --cli $endpoint --transport http --format json --method tools/call --tool-name get_menu
 ```
@@ -141,7 +164,7 @@ Cart edits also support `update_cart_item(dish_id, quantity)`, `replace_cart_ite
 
 Follow **Local setup** above. On an existing checkout reinstall `backend/requirements.txt` and run `& $py -m alembic upgrade head` before restarting Uvicorn. The default `GENIE_MCP_URL` is `http://127.0.0.1:8000/mcp`. Change it only to a trusted deployment of this server. The agent forwards the current bearer to that endpoint and disables redirects.
 
-The verified local configuration uses LangGraph 1.3.5, [Ollama tool calling](https://docs.ollama.com/capabilities/tool-calling) and `qwen2.5:3b`. Start Ollama on loopback port 11434. Use `ollama list` to see local models and `ollama pull qwen2.5:3b` if needed. The model handles free-form language. Exact commands and approval decisions run through deterministic graph routes. For the optional [Groq adapter](https://console.groq.com/docs/tool-use/local-tool-calling), set `GENIE_PROVIDER=groq`, `GENIE_MODEL` to a supported tool-calling model and `GROQ_API_KEY` privately in `.env`. This sends the current message to Groq. Hosted inference was not tested.
+The verified local configuration uses LangGraph 1.3.5, [Ollama tool calling](https://docs.ollama.com/capabilities/tool-calling) and `qwen2.5:3b`. Start Ollama on loopback port 11434. Use `ollama list` to see local models and `ollama pull qwen2.5:3b` if needed. The model handles free-form language. Exact commands and approval decisions run through deterministic graph routes. For the optional [Groq adapter](https://console.groq.com/docs/tool-use/local-tool-calling), set `GENIE_PROVIDER=groq`, `GENIE_MODEL` to a supported tool-calling model and `GROQ_API_KEY` privately in `.env`. This sends the current message to Groq. The hosted API uses `openai/gpt-oss-20b`.
 
 Reuse `$api` and `$headers` from **Try the API**. Start a new conversation by omitting `thread_id`, then include the returned ID on follow-ups. For example, run these commands during Bengaluru service hours.
 
@@ -167,9 +190,11 @@ After reviewing the options, try `Send-GenieTurn "Add the first one" $thread`. C
 
 ## Evaluation results
 
+**Phase 9 on 22 December** repeated all 40 inputs with a fresh database schema. Five approved orders, 109 successful calls and zero observed violations or unauthorized orders were recorded. The mean was 1,057.85 ms and p95 was 2,104.99 ms. The [latest audit](AUDIT.md) separates the hosted checks from the database-backed tests. The following baseline figures document the original repair.
+
 Both runs used the original 40 v1 sample intents with local Qwen 2.5 3B, real MCP and an isolated PostgreSQL schema. **Strict success increased from 33/40 (82.5%) to 36/40 (90%).** Cases 5, 6, 15 and 29 could not demonstrate the expected behavior because of the budget or unavailable catalog entries. They remain in the denominator. This is below the 95% development target.
 
-The final run verified five approved simulated orders, zero observed constraint violations and zero unauthorized orders. It averaged 2.725 MCP calls and 1,354.25 ms per case, with p50 of 1,224.97 ms and p95 of 2,862.64 ms. No tool calls failed out of 109. The local model reported 18,284 input and 1,479 output tokens. Average cost is unavailable. The separate safety suite improved from 122/123 to 123/123, with 12/12 additional live scenarios passing.
+The first corrected run verified five approved simulated orders, zero observed constraint violations and zero unauthorized orders. It averaged 2.725 MCP calls and 1,354.25 ms per case, with p50 of 1,224.97 ms and p95 of 2,862.64 ms. No tool calls failed out of 109. The local model reported 18,284 input and 1,479 output tokens. Average cost is unavailable. The separate safety suite improved from 122/123 to 123/123, with 12/12 additional live scenarios passing.
 
 The [evaluation report](EVALUATION.md) covers the rubric, failures, fixes and limitations. View the [per-case results](evals/results/rerun.csv) and [traces](evals/results/rerun.json). No hidden score is claimed. After local setup, keep Ollama and the Docker test database running and use the following commands.
 

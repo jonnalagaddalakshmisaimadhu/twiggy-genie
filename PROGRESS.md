@@ -1,5 +1,11 @@
 # Progress and missing dependencies
 
+**Phase 9 · 22 December 2026.** [Current delivery report](AUDIT.md) · [Verified public services](DEPLOYMENT.md) · [Walkthrough](WALKTHROUGH_PREP.md). The public API and web application are live. The local and hosted samples each achieved 36/40. The current backend passed 188 regression tests, 129 defensive checks, 14 live local model checks and 11 Playwright scenarios in each of two configurations. The [Linux CI run](https://github.com/jonnalagaddalakshmisaimadhu/twiggy-genie/actions/runs/51111140055) passed. Open items include database lifetime, service sleep, quotas, microphone hardware, participant review and hidden tests.
+
+## Earlier checkpoints
+
+The entries below describe the environment when each phase ran. The current release supersedes earlier hosting and dependency gaps.
+
 **22 December 2026 · [Deployment readiness](DEPLOYMENT.md).** A clean Linux Node 24 install and Vercel production build passed, as did the combined local build and Linux backend image. Five invalid frontend settings were rejected. The backend and MCP regression suite passed 172/172 in 74.37 s. Local Qwen passed 4/4 live tests. The same 11 browser scenarios passed both combined and across two origins. The container test passed in 16.61 s with a fresh PostgreSQL 17 database, migrations, verified catalog import, authorization, preflight, streaming, 13 MCP tools, checkout approval, restart and simulated delivery. Groq responses were mocked. No live key was available. Public hosting, managed PostgreSQL and proxy behavior remain unverified.
 
 **22 December 2026 · Initial publication.** The [public repository](https://github.com/jonnalagaddalakshmisaimadhu/twiggy-genie) had no refs and the local project contained no Git history at setup. The initial import groups existing work by module. Commit dates record the import. Earlier dates in this document refer to local development and tests. Follow the [publication workflow](AGENTS.md) on subsequent changes.

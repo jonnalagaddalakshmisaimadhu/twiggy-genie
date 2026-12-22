@@ -53,3 +53,11 @@
 
 - The participant requested compatibility checks for Vercel and Render. Codex reviewed platform documentation, configured direct API and stream access, added runtime checks and built a Linux container with transactional migration and catalog bootstrap.
 - Codex tested production builds, both browser layouts, fresh PostgreSQL, restart recovery, MCP and local model calls. Groq tests used an offline response fixture. The [release checklist](DEPLOYMENT.md) separates local results from pending public checks. No service was deployed.
+
+## 22 December 2026 · Live release and final audit
+
+- The participant selected the public repository and hosting services, handled private credential and sign-in steps, authorized publication and retained responsibility for submission. No manual authorship of AI-written changes is attributed to the participant.
+- Codex checked the public UI, API and authenticated Inspector flow. A normal browser GET received a bearer challenge. Codex preserved authentication and documented the client setup. It also saw a transient 503 during startup.
+- Codex diagnosed Groq planner failures, lost dessert constraints and redundant questions. It adjusted model settings and read-only routing, added regression coverage and tested the deployed changes. Hosted passes rose from 18 through 25 to 36 out of 40. Request spacing changed too. See [evaluation details](EVALUATION.md).
+- Codex implemented recent delivered-order preference weighting, owner isolation tests, a GitHub Actions workflow, private report exclusions and [walkthrough notes](WALKTHROUGH_PREP.md). A test initially counted two portions of the second dish when it had ordered one. The fixture expectation was corrected to ₹343 + ₹286. The full regression and security suites then passed.
+- Codex checked the deployed commit and bundle, reran the sample and reviewed redacted secret scans. The [delivery report](AUDIT.md) records limitations. No organizer grading, participant interview, paid plan change or submission was performed.

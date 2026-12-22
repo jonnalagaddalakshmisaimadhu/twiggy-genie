@@ -88,6 +88,8 @@ The [ranking code](backend/app/agent/catalog.py) filters on availability, profil
 
 A turn has a 120-second default deadline, ten commerce calls, a ten-second per-call timeout and a nine-step graph recursion limit. One malformed model proposal can be retried once before tool execution. Writes are never retried automatically. Tool events contain names, error codes and durations. Streaming sends verified text lines, with authoritative history available for recovery.
 
+[Order preferences](backend/app/agent/preferences.py) are read from up to 20 delivered orders in the authenticated user's current city. Limit orders before joining their lines. Count each restaurant, cuisine and spend once per order. Search and menu rank eligible choices with up to two points each for dish and restaurant frequency, one for a known cuisine and one for a price within 25% of median order spend. A single dish price only approximates total spend. Cold starts receive zero. The aggregate stays outside the model, conversation history and write paths. Cancelled or unfinished orders do not contribute.
+
 ## Data relationships
 
 ```mermaid
@@ -219,11 +221,11 @@ flowchart LR
     Browser --> Frontend[Vercel static React build]
     Browser --> Proxy[Render HTTPS ingress]
     Evaluator --> Proxy
-    Proxy --> Backend[Always-on FastAPI and MCP]
+    Proxy --> Backend[Render FastAPI and MCP]
     Backend --> PG[(Managed PostgreSQL)]
     Backend --> Provider[Groq tool calling]
     Backend --> Startup[Startup migration and catalog check] --> PG
     Monitor[Readiness and uptime checks] --> Proxy
 ```
 
-The [hosting configuration](DEPLOYMENT.md) keeps streaming traffic on Render. The agent uses loopback for MCP. Local checks cover cross-origin access, streams and restart durability. Public proxy buffering, timeouts, model quota, cold starts and pool capacity still require live checks. Model calls and MCP traffic share one backend worker.
+The [hosting configuration](DEPLOYMENT.md) keeps streaming traffic on Render. The agent uses loopback for MCP. Local checks cover cross-origin access, streams and restart durability. [Hosted verification](DEPLOYMENT.md) covers SSE, Inspector, CORS and a full delivery. The free instance can sleep. Sustained throughput, quota and availability through the evaluation window remain open. Model calls and MCP traffic share one backend worker.

@@ -1,8 +1,8 @@
 # Implementation plan · Twiggy Genie
 
-[Deployment readiness](DEPLOYMENT.md) covers the Vercel build, Docker backend, managed database settings and the checks still needed on public hosts.
+[Deployment readiness](DEPLOYMENT.md) covers the Vercel build, Docker backend, managed database settings and the public release checks.
 
-**Status** — Phases 1–6 covered the local commerce, MCP, agent, UI and evaluation workflows. Phase 7 added [voice, Hinglish, group ordering and meal suggestions](README.md#bonus-features). The post-change sample preserved 36/40 strict passes. Live microphone and speaker behavior, public hosting and hidden evaluation remain unverified. See [progress](PROGRESS.md), [requirements](REQUIREMENTS.md) and [sample results](EVALUATION.md). All dates are IST, December 2026.
+**Status** — Phases 1–6 covered the local commerce, MCP, agent, UI and evaluation workflows. Phase 7 added [voice, Hinglish, group ordering and meal suggestions](README.md#bonus-features). The post-change sample preserved 36/40 strict passes. Phase 8 released the Vercel and Render services. [Phase 9](AUDIT.md) added preference memory, automated checks and the walkthrough. Audio hardware, long-term availability and hidden results remain unverified. See [progress](PROGRESS.md), [requirements](REQUIREMENTS.md) and [sample results](EVALUATION.md). All dates are IST, December 2026.
 
 ## Sequence and exit checks
 
