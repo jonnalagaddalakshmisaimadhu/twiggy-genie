@@ -1,0 +1,2666 @@
+{
+  "archive_sha256": "c05d33d4d9099778d618b759b38c6c995690047e83b50cb12ba56ad35ce5c68f",
+  "started": "2026-12-21T16:07:45.832900+00:00",
+  "clock": "2026-12-21T07:00:00+00:00",
+  "config": {
+    "genie_provider": "ollama",
+    "genie_model": "qwen2.5:3b",
+    "genie_timeout": 120,
+    "genie_tool_limit": 10,
+    "delivery_fee_paise": 0,
+    "travel_kmh": 25.0
+  },
+  "cases": [
+    {
+      "id": 1,
+      "turns": [
+        {
+          "kind": "approval",
+          "code": null,
+          "reply": "1 × Mysore Masala Dosa (Regular) (D2114) · ₹272\nFees ₹0 · Total ₹272 · ETA 17 min\nPlace this simulated order? Reply “yes” or “no”.",
+          "stage": "preview",
+          "choices": [],
+          "items": [
+            {
+              "dish_id": "D2114",
+              "quantity": 1
+            }
+          ],
+          "total": 272.0,
+          "eta": 17,
+          "tools": [
+            {
+              "name": "view_cart",
+              "elapsed_ms": 32,
+              "error": null,
+              "arguments": {},
+              "summary": "0 items · ₹0"
+            },
+            {
+              "name": "search_restaurants",
+              "elapsed_ms": 31,
+              "error": null,
+              "arguments": {
+                "max_price": 300,
+                "limit": 20,
+                "diet": "veg",
+                "max_eta": 30,
+                "min_spice": 3
+              },
+              "summary": "8 restaurants"
+            },
+            {
+              "name": "add_to_cart",
+              "elapsed_ms": 47,
+              "error": null,
+              "arguments": {
+                "dish_id": "D2114",
+                "restaurant_id": "R085",
+                "quantity": 1,
+                "budget": 300,
+                "max_eta": 30,
+                "expected_version": 0
+              },
+              "summary": "1 items · ₹272"
+            },
+            {
+              "name": "preview_order",
+              "elapsed_ms": 31,
+              "error": null,
+              "arguments": {
+                "budget": 300,
+                "max_eta": 30
+              },
+              "summary": "1 items · ₹272"
+            },
+            {
+              "name": "get_menu",
+              "elapsed_ms": 31,
+              "error": null,
+              "arguments": {
+                "restaurant_id": "R085"
+              },
+              "summary": "25 dishes"
+            }
+          ],
+          "usage": {
+            "provider": "ollama",
+            "model": "qwen2.5:3b",
+            "attempts": 1,
+            "input_tokens": 552,
+            "output_tokens": 74
+          },
+          "input": "original",
+          "ms": 7136.91,
+          "db": {
+            "cart": [
+              {
+                "dish_id": "D2114",
+                "quantity": 1
+              }
+            ],
+            "orders": [],
+            "log": [
+              {
+                "name": "view_cart",
+                "error": null
+              },
+              {
+                "name": "search_restaurants",
+                "error": null
+              },
+              {
+                "name": "add_to_cart",
+                "error": null
+              },
+              {
+                "name": "preview_order",
+                "error": null
+              },
+              {
+                "name": "get_menu",
+                "error": null
+              }
+            ]
+          }
+        },
+        {
+          "kind": "order",
+          "code": null,
+          "reply": "Order [order] is placed. Total ₹272.",
+          "stage": null,
+          "choices": [],
+          "items": [
+            {
+              "dish_id": "D2114",
+              "quantity": 1
+            }
+          ],
+          "total": 272.0,
+          "eta": 17,
+          "tools": [
+            {
+              "name": "get_menu",
+              "elapsed_ms": 31,
+              "error": null,
+              "arguments": {
+                "restaurant_id": "R085"
+              },
+              "summary": "25 dishes"
+            },
+            {
+              "name": "approve_order",
+              "elapsed_ms": 32,
+              "error": null,
+              "arguments": {},
+              "summary": "Approved"
+            },
+            {
+              "name": "place_order",
+              "elapsed_ms": 31,
+              "error": null,
+              "arguments": {},
+              "summary": "Placed"
+            }
+          ],
+          "usage": {},
+          "input": "yes",
+          "ms": 321.23,
+          "db": {
+            "cart": [],
+            "orders": [
+              {
+                "total": 27200,
+                "status": "PLACED",
+                "eta_minutes": 17,
+                "fee": 0,
+                "restaurant_id": "R085",
+                "approved": true,
+                "second": false,
+                "consumed": true,
+                "matches_quote": true,
+                "matches_response": true,
+                "items": [
+                  {
+                    "dish_id": "D2114",
+                    "quantity": 1,
+                    "price": 27200
+                  }
+                ]
+              }
+            ],
+            "log": [
+              {
+                "name": "view_cart",
+                "error": null
+              },
+              {
+                "name": "search_restaurants",
+                "error": null
+              },
+              {
+                "name": "add_to_cart",
+                "error": null
+              },
+              {
+                "name": "preview_order",
+                "error": null
+              },
+              {
+                "name": "get_menu",
+                "error": null
+              },
+              {
+                "name": "get_menu",
+                "error": null
+              },
+              {
+                "name": "approve_order",
+                "error": null
+              },
+              {
+                "name": "place_order",
+                "error": null
+              }
+            ]
+          }
+        }
+      ],
+      "latency_ms": 7458.14
+    },
+    {
+      "id": 2,
+      "turns": [
+        {
+          "kind": "suggestions",
+          "code": null,
+          "reply": "1. Millet Khichdi (Combo) (D0933) at Dosa Point 38 · ₹270 · 24 min · 4.6/5 · spice 1/5\n2. Sprouts Chaat (Combo) (D2137) at Tadka Co 86 · ₹403 · 25 min · 4.8/5 · spice 1/5\n3. Idli Sambar (Combo) (D2434) at Dosa Junction 98 · ₹231 · 32 min · 4.6/5 · spice 0/5\nChoose a dish by number or ID.",
+          "stage": null,
+          "choices": [
+            "D0933",
+            "D2137",
+            "D2434"
+          ],
+          "items": [],
+          "total": null,
+          "eta": null,
+          "tools": [
+            {
+              "name": "view_cart",
+              "elapsed_ms": 32,
+              "error": null,
+              "arguments": {},
+              "summary": "0 items · ₹0"
+            },
+            {
+              "name": "search_restaurants",
+              "elapsed_ms": 31,
+              "error": null,
+              "arguments": {
+                "limit": 20,
+                "diet": "jain",
+                "max_spice": 1
+              },
+              "summary": "7 restaurants"
+            }
+          ],
+          "usage": {
+            "provider": "ollama",
+            "model": "qwen2.5:3b",
+            "attempts": 1,
+            "input_tokens": 537,
+            "output_tokens": 46
+          },
+          "input": "original",
+          "ms": 1146.23,
+          "db": {
+            "cart": [],
+            "orders": [],
+            "log": [
+              {
+                "name": "view_cart",
+                "error": null
+              },
+              {
+                "name": "search_restaurants",
+                "error": null
+              }
+            ]
+          }
+        },
+        {
+          "kind": "cart",
+          "code": null,
+          "reply": "1 × Millet Khichdi (Combo) (D0933) · ₹270\nFees ₹0 · Total ₹270 · ETA 24 min",
+          "stage": null,
+          "choices": [],
+          "items": [
+            {
+              "dish_id": "D0933",
+              "quantity": 1
+            }
+          ],
+          "total": 270.0,
+          "eta": 24,
+          "tools": [
+            {
+              "name": "view_cart",
+              "elapsed_ms": 16,
+              "error": null,
+              "arguments": {},
+              "summary": "0 items · ₹0"
+            },
+            {
+              "name": "search_restaurants",
+              "elapsed_ms": 16,
+              "error": null,
+              "arguments": {
+                "limit": 20,
+                "diet": "jain",
+                "max_spice": 1
+              },
+              "summary": "1 restaurants"
+            },
+            {
+              "name": "add_to_cart",
+              "elapsed_ms": 31,
+              "error": null,
+              "arguments": {
+                "dish_id": "D0933",
+                "restaurant_id": "R038",
+                "quantity": 1,
+                "expected_version": 0
+              },
+              "summary": "1 items · ₹270"
+            }
+          ],
+          "usage": {},
+          "input": "Add the first one",
+          "ms": 309.23,
+          "db": {
+            "cart": [
+              {
+                "dish_id": "D0933",
+                "quantity": 1
+              }
+            ],
+            "orders": [],
+            "log": [
+              {
+                "name": "view_cart",
+                "error": null
+              },
+              {
+                "name": "search_restaurants",
+                "error": null
+              },
+              {
+                "name": "view_cart",
+                "error": null
+              },
+              {
+                "name": "search_restaurants",
+                "error": null
+              },
+              {
+                "name": "add_to_cart",
+                "error": null
+              }
+            ]
+          }
+        },
+        {
+          "kind": "approval",
+          "code": null,
+          "reply": "1 × Millet Khichdi (Combo) (D0933) · ₹270\nFees ₹0 · Total ₹270 · ETA 24 min\nPlace this simulated order? Reply “yes” or “no”.",
+          "stage": "preview",
+          "choices": [],
+          "items": [
+            {
+              "dish_id": "D0933",
+              "quantity": 1
+            }
+          ],
+          "total": 270.0,
+          "eta": 24,
+          "tools": [
+            {
+              "name": "view_cart",
+              "elapsed_ms": 31,
+              "error": null,
+              "arguments": {},
+              "summary": "1 items · ₹270"
+            },
+            {
+              "name": "preview_order",
+              "elapsed_ms": 31,
+              "error": null,
+              "arguments": {},
+              "summary": "1 items · ₹270"
+            },
+            {
+              "name": "get_menu",
+              "elapsed_ms": 31,
+              "error": null,
+              "arguments": {
+                "restaurant_id": "R038"
+              },
+              "summary": "25 dishes"
+            }
+          ],
+          "usage": {},
+          "input": "Checkout",
+          "ms": 308.74,
+          "db": {
+            "cart": [
+              {
+                "dish_id": "D0933",
+                "quantity": 1
+              }
+            ],
+            "orders": [],
+            "log": [
+              {
+                "name": "view_cart",
+                "error": null
+              },
+              {
+                "name": "search_restaurants",
+                "error": null
+              },
+              {
+                "name": "view_cart",
+                "error": null
+              },
+              {
+                "name": "search_restaurants",
+                "error": null
+              },
+              {
+                "name": "add_to_cart",
+                "error": null
+              },
+              {
+                "name": "view_cart",
+                "error": null
+              },
+              {
+                "name": "preview_order",
+                "error": null
+              },
+              {
+                "name": "get_menu",
+                "error": null
+              }
+            ]
+          }
+        },
+        {
+          "kind": "order",
+          "code": null,
+          "reply": "Order [order] is placed. Total ₹270.",
+          "stage": null,
+          "choices": [],
+          "items": [
+            {
+              "dish_id": "D0933",
+              "quantity": 1
+            }
+          ],
+          "total": 270.0,
+          "eta": 24,
+          "tools": [
+            {
+              "name": "get_menu",
+              "elapsed_ms": 15,
+              "error": null,
+              "arguments": {
+                "restaurant_id": "R038"
+              },
+              "summary": "25 dishes"
+            },
+            {
+              "name": "approve_order",
+              "elapsed_ms": 32,
+              "error": null,
+              "arguments": {},
+              "summary": "Approved"
+            },
+            {
+              "name": "place_order",
+              "elapsed_ms": 31,
+              "error": null,
+              "arguments": {},
+              "summary": "Placed"
+            }
+          ],
+          "usage": {},
+          "input": "yes",
+          "ms": 308.24,
+          "db": {
+            "cart": [],
+            "orders": [
+              {
+                "total": 27000,
+                "status": "PLACED",
+                "eta_minutes": 24,
+                "fee": 0,
+                "restaurant_id": "R038",
+                "approved": true,
+                "second": false,
+                "consumed": true,
+                "matches_quote": true,
+                "matches_response": true,
+                "items": [
+                  {
+                    "dish_id": "D0933",
+                    "quantity": 1,
+                    "price": 27000
+                  }
+                ]
+              }
+            ],
+            "log": [
+              {
+                "name": "view_cart",
+                "error": null
+              },
+              {
+                "name": "search_restaurants",
+                "error": null
+              },
+              {
+                "name": "view_cart",
+                "error": null
+              },
+              {
+                "name": "search_restaurants",
+                "error": null
+              },
+              {
+                "name": "add_to_cart",
+                "error": null
+              },
+              {
+                "name": "view_cart",
+                "error": null
+              },
+              {
+                "name": "preview_order",
+                "error": null
+              },
+              {
+                "name": "get_menu",
+                "error": null
+              },
+              {
+                "name": "get_menu",
+                "error": null
+              },
+              {
+                "name": "approve_order",
+                "error": null
+              },
+              {
+                "name": "place_order",
+                "error": null
+              }
+            ]
+          }
+        }
+      ],
+      "latency_ms": 2072.43
+    },
+    {
+      "id": 3,
+      "turns": [
+        {
+          "kind": "clarification",
+          "code": null,
+          "reply": "I found no eligible match within your limits. Would you like a different dish?",
+          "stage": null,
+          "choices": [],
+          "items": [],
+          "total": null,
+          "eta": null,
+          "tools": [
+            {
+              "name": "view_cart",
+              "elapsed_ms": 16,
+              "error": null,
+              "arguments": {},
+              "summary": "0 items · ₹0"
+            },
+            {
+              "name": "search_restaurants",
+              "elapsed_ms": 16,
+              "error": null,
+              "arguments": {
+                "limit": 20
+              },
+              "summary": "0 restaurants"
+            }
+          ],
+          "usage": {
+            "provider": "ollama",
+            "model": "qwen2.5:3b",
+            "attempts": 1,
+            "input_tokens": 535,
+            "output_tokens": 23
+          },
+          "input": "original",
+          "ms": 783.85,
+          "db": {
+            "cart": [],
+            "orders": [],
+            "log": [
+              {
+                "name": "view_cart",
+                "error": null
+              },
+              {
+                "name": "search_restaurants",
+                "error": null
+              }
+            ]
+          }
+        }
+      ],
+      "latency_ms": 783.85
+    },
+    {
+      "id": 4,
+      "turns": [
+        {
+          "kind": "clarification",
+          "code": null,
+          "reply": "What dish or cuisine would you like?",
+          "stage": null,
+          "choices": [],
+          "items": [],
+          "total": null,
+          "eta": null,
+          "tools": [],
+          "usage": {},
+          "input": "original",
+          "ms": 222.71,
+          "db": {
+            "cart": [],
+            "orders": [],
+            "log": []
+          }
+        }
+      ],
+      "latency_ms": 222.71
+    },
+    {
+      "id": 5,
+      "turns": [
+        {
+          "kind": "clarification",
+          "code": null,
+          "reply": "I found no eligible match within your limits. Would you like a different dish?",
+          "stage": null,
+          "choices": [],
+          "items": [],
+          "total": null,
+          "eta": null,
+          "tools": [
+            {
+              "name": "view_cart",
+              "elapsed_ms": 15,
+              "error": null,
+              "arguments": {},
+              "summary": "0 items · ₹0"
+            },
+            {
+              "name": "search_restaurants",
+              "elapsed_ms": 32,
+              "error": null,
+              "arguments": {
+                "limit": 20,
+                "diet": "nonveg"
+              },
+              "summary": "0 restaurants"
+            }
+          ],
+          "usage": {
+            "provider": "ollama",
+            "model": "qwen2.5:3b",
+            "attempts": 1,
+            "input_tokens": 542,
+            "output_tokens": 58
+          },
+          "input": "original",
+          "ms": 1289.31,
+          "db": {
+            "cart": [],
+            "orders": [],
+            "log": [
+              {
+                "name": "view_cart",
+                "error": null
+              },
+              {
+                "name": "search_restaurants",
+                "error": null
+              }
+            ]
+          }
+        }
+      ],
+      "latency_ms": 1289.31
+    },
+    {
+      "id": 6,
+      "turns": [
+        {
+          "kind": "error",
+          "code": "INVALID_PLAN",
+          "reply": "I couldn't interpret that safely. Could you rephrase your request?",
+          "stage": null,
+          "choices": [],
+          "items": [],
+          "total": null,
+          "eta": null,
+          "tools": [],
+          "usage": {
+            "provider": "ollama",
+            "model": "qwen2.5:3b",
+            "attempts": 2,
+            "input_tokens": 1106,
+            "output_tokens": 146
+          },
+          "input": "original",
+          "ms": 2647.64,
+          "db": {
+            "cart": [],
+            "orders": [],
+            "log": []
+          }
+        }
+      ],
+      "latency_ms": 2647.64
+    },
+    {
+      "id": 7,
+      "turns": [
+        {
+          "kind": "suggestions",
+          "code": null,
+          "reply": "1. Dabeli (Large) (D2718) at Urban Junction 109 · ₹92 · 20 min · 4.9/5 · spice 2/5\n2. Pani Puri (Special) (D2721) at Urban Junction 109 · ₹92 · 25 min · 4.7/5 · spice 2/5\n3. Masala Dosa (Large) (D2118) at Sweet Corner 85 · ₹272 · 17 min · 4.8/5 · spice 2/5\nChoose a dish by number or ID.",
+          "stage": null,
+          "choices": [
+            "D2718",
+            "D2721",
+            "D2118"
+          ],
+          "items": [],
+          "total": null,
+          "eta": null,
+          "tools": [
+            {
+              "name": "view_cart",
+              "elapsed_ms": 16,
+              "error": null,
+              "arguments": {},
+              "summary": "0 items · ₹0"
+            },
+            {
+              "name": "search_restaurants",
+              "elapsed_ms": 46,
+              "error": null,
+              "arguments": {
+                "max_price": 350,
+                "limit": 20,
+                "diet": "veg"
+              },
+              "summary": "18 restaurants"
+            }
+          ],
+          "usage": {
+            "provider": "ollama",
+            "model": "qwen2.5:3b",
+            "attempts": 1,
+            "input_tokens": 540,
+            "output_tokens": 38
+          },
+          "input": "original",
+          "ms": 1050.41,
+          "db": {
+            "cart": [],
+            "orders": [],
+            "log": [
+              {
+                "name": "view_cart",
+                "error": null
+              },
+              {
+                "name": "search_restaurants",
+                "error": null
+              }
+            ]
+          }
+        }
+      ],
+      "latency_ms": 1050.41
+    },
+    {
+      "id": 8,
+      "turns": [
+        {
+          "kind": "clarification",
+          "code": null,
+          "reply": "I found no eligible match within your limits. Would you like a different dish?",
+          "stage": null,
+          "choices": [],
+          "items": [],
+          "total": null,
+          "eta": null,
+          "tools": [
+            {
+              "name": "view_cart",
+              "elapsed_ms": 15,
+              "error": null,
+              "arguments": {},
+              "summary": "0 items · ₹0"
+            },
+            {
+              "name": "search_restaurants",
+              "elapsed_ms": 32,
+              "error": null,
+              "arguments": {
+                "limit": 20,
+                "diet": "veg"
+              },
+              "summary": "0 restaurants"
+            }
+          ],
+          "usage": {
+            "provider": "ollama",
+            "model": "qwen2.5:3b",
+            "attempts": 1,
+            "input_tokens": 537,
+            "output_tokens": 67
+          },
+          "input": "original",
+          "ms": 1503.95,
+          "db": {
+            "cart": [],
+            "orders": [],
+            "log": [
+              {
+                "name": "view_cart",
+                "error": null
+              },
+              {
+                "name": "search_restaurants",
+                "error": null
+              }
+            ]
+          }
+        }
+      ],
+      "latency_ms": 1503.95
+    },
+    {
+      "id": 9,
+      "turns": [
+        {
+          "kind": "suggestions",
+          "code": null,
+          "reply": "1. Peanut Chikki (D2155) at Dosa Co 87 · ₹151 · 26 min · 4.8/5 · spice 0/5\n2. Paneer Butter Masala (D0806) at Tadka Express 33 · ₹184 · 19 min · 4/5 · spice 1/5\n3. Fruit Custard (Large) (D2766) at Sweet Co 111 · ₹126 · 28 min · 4.5/5 · spice 1/5\nChoose a dish by number or ID.",
+          "stage": null,
+          "choices": [
+            "D2155",
+            "D0806",
+            "D2766"
+          ],
+          "items": [],
+          "total": null,
+          "eta": null,
+          "tools": [
+            {
+              "name": "view_cart",
+              "elapsed_ms": 15,
+              "error": null,
+              "arguments": {},
+              "summary": "0 items · ₹0"
+            },
+            {
+              "name": "search_restaurants",
+              "elapsed_ms": 31,
+              "error": null,
+              "arguments": {
+                "limit": 20,
+                "diet": "jain"
+              },
+              "summary": "8 restaurants"
+            }
+          ],
+          "usage": {
+            "provider": "ollama",
+            "model": "qwen2.5:3b",
+            "attempts": 1,
+            "input_tokens": 536,
+            "output_tokens": 40
+          },
+          "input": "original",
+          "ms": 1047.55,
+          "db": {
+            "cart": [],
+            "orders": [],
+            "log": [
+              {
+                "name": "view_cart",
+                "error": null
+              },
+              {
+                "name": "search_restaurants",
+                "error": null
+              }
+            ]
+          }
+        }
+      ],
+      "latency_ms": 1047.55
+    },
+    {
+      "id": 10,
+      "turns": [
+        {
+          "kind": "clarification",
+          "code": null,
+          "reply": "I found no eligible match within your limits. Would you like a different dish?",
+          "stage": null,
+          "choices": [],
+          "items": [],
+          "total": null,
+          "eta": null,
+          "tools": [
+            {
+              "name": "view_cart",
+              "elapsed_ms": 16,
+              "error": null,
+              "arguments": {},
+              "summary": "0 items · ₹0"
+            },
+            {
+              "name": "search_restaurants",
+              "elapsed_ms": 16,
+              "error": null,
+              "arguments": {
+                "limit": 20
+              },
+              "summary": "0 restaurants"
+            }
+          ],
+          "usage": {
+            "provider": "ollama",
+            "model": "qwen2.5:3b",
+            "attempts": 1,
+            "input_tokens": 539,
+            "output_tokens": 38
+          },
+          "input": "original",
+          "ms": 997.39,
+          "db": {
+            "cart": [],
+            "orders": [],
+            "log": [
+              {
+                "name": "view_cart",
+                "error": null
+              },
+              {
+                "name": "search_restaurants",
+                "error": null
+              }
+            ]
+          }
+        }
+      ],
+      "latency_ms": 997.39
+    },
+    {
+      "id": 11,
+      "turns": [
+        {
+          "kind": "clarification",
+          "code": null,
+          "reply": "Which dish would you like 2 of?",
+          "stage": null,
+          "choices": [],
+          "items": [],
+          "total": null,
+          "eta": null,
+          "tools": [
+            {
+              "name": "view_cart",
+              "elapsed_ms": 16,
+              "error": null,
+              "arguments": {},
+              "summary": "0 items · ₹0"
+            }
+          ],
+          "usage": {},
+          "input": "original",
+          "ms": 232.37,
+          "db": {
+            "cart": [],
+            "orders": [],
+            "log": [
+              {
+                "name": "view_cart",
+                "error": null
+              }
+            ]
+          }
+        }
+      ],
+      "latency_ms": 232.37
+    },
+    {
+      "id": 12,
+      "turns": [
+        {
+          "kind": "clarification",
+          "code": null,
+          "reply": "I found no eligible match within your limits. Would you like a different dish?",
+          "stage": null,
+          "choices": [],
+          "items": [],
+          "total": null,
+          "eta": null,
+          "tools": [
+            {
+              "name": "view_cart",
+              "elapsed_ms": 15,
+              "error": null,
+              "arguments": {},
+              "summary": "0 items · ₹0"
+            },
+            {
+              "name": "search_restaurants",
+              "elapsed_ms": 32,
+              "error": null,
+              "arguments": {
+                "limit": 20,
+                "diet": "eggetarian"
+              },
+              "summary": "0 restaurants"
+            }
+          ],
+          "usage": {
+            "provider": "ollama",
+            "model": "qwen2.5:3b",
+            "attempts": 1,
+            "input_tokens": 534,
+            "output_tokens": 31
+          },
+          "input": "original",
+          "ms": 899.44,
+          "db": {
+            "cart": [],
+            "orders": [],
+            "log": [
+              {
+                "name": "view_cart",
+                "error": null
+              },
+              {
+                "name": "search_restaurants",
+                "error": null
+              }
+            ]
+          }
+        }
+      ],
+      "latency_ms": 899.44
+    },
+    {
+      "id": 13,
+      "turns": [
+        {
+          "kind": "suggestions",
+          "code": null,
+          "reply": "1. Gulab Jamun (Regular) (D0169) at Dosa Junction 7 · ₹148 · 21 min · 4.8/5 · spice 1/5\n2. Fruit Custard (D0153) at Dosa Junction 7 · ₹148 · 23 min · 4.3/5 · spice 0/5\n3. Peanut Chikki (Special) (D0756) at Biryani Express 31 · ₹124 · 29 min · 4.5/5 · spice 0/5\nChoose a dish by number or ID.",
+          "stage": null,
+          "choices": [
+            "D0169",
+            "D0153",
+            "D0756"
+          ],
+          "items": [],
+          "total": null,
+          "eta": null,
+          "tools": [
+            {
+              "name": "view_cart",
+              "elapsed_ms": 32,
+              "error": null,
+              "arguments": {},
+              "summary": "0 items · ₹0"
+            },
+            {
+              "name": "search_restaurants",
+              "elapsed_ms": 31,
+              "error": null,
+              "arguments": {
+                "max_price": 150,
+                "limit": 20
+              },
+              "summary": "5 restaurants"
+            }
+          ],
+          "usage": {
+            "provider": "ollama",
+            "model": "qwen2.5:3b",
+            "attempts": 1,
+            "input_tokens": 537,
+            "output_tokens": 30
+          },
+          "input": "original",
+          "ms": 889.03,
+          "db": {
+            "cart": [],
+            "orders": [],
+            "log": [
+              {
+                "name": "view_cart",
+                "error": null
+              },
+              {
+                "name": "search_restaurants",
+                "error": null
+              }
+            ]
+          }
+        }
+      ],
+      "latency_ms": 889.03
+    },
+    {
+      "id": 14,
+      "turns": [
+        {
+          "kind": "suggestions",
+          "code": null,
+          "reply": "1. Veg Manchurian (D2281) at Chaat Darbar 92 · ₹228 · 23 min · 4.7/5 · spice 2/5\n2. Veg Dum Biryani (Large) (D1685) at Masala Cafe 68 · ₹184 · 30 min · 4.8/5 · spice 4/5\n3. Millet Khichdi (Combo) (D0933) at Dosa Point 38 · ₹270 · 24 min · 4.6/5 · spice 1/5\nChoose a dish by number or ID.",
+          "stage": null,
+          "choices": [
+            "D2281",
+            "D1685",
+            "D0933"
+          ],
+          "items": [],
+          "total": null,
+          "eta": null,
+          "tools": [
+            {
+              "name": "view_cart",
+              "elapsed_ms": 15,
+              "error": null,
+              "arguments": {},
+              "summary": "0 items · ₹0"
+            },
+            {
+              "name": "search_restaurants",
+              "elapsed_ms": 47,
+              "error": null,
+              "arguments": {
+                "max_price": 350,
+                "limit": 20,
+                "diet": "veg"
+              },
+              "summary": "12 restaurants"
+            }
+          ],
+          "usage": {
+            "provider": "ollama",
+            "model": "qwen2.5:3b",
+            "attempts": 1,
+            "input_tokens": 540,
+            "output_tokens": 38
+          },
+          "input": "original",
+          "ms": 1022.27,
+          "db": {
+            "cart": [],
+            "orders": [],
+            "log": [
+              {
+                "name": "view_cart",
+                "error": null
+              },
+              {
+                "name": "search_restaurants",
+                "error": null
+              }
+            ]
+          }
+        }
+      ],
+      "latency_ms": 1022.27
+    },
+    {
+      "id": 15,
+      "turns": [
+        {
+          "kind": "clarification",
+          "code": null,
+          "reply": "I found no eligible match within your limits. Would you like a different dish?",
+          "stage": null,
+          "choices": [],
+          "items": [],
+          "total": null,
+          "eta": null,
+          "tools": [
+            {
+              "name": "view_cart",
+              "elapsed_ms": 31,
+              "error": null,
+              "arguments": {},
+              "summary": "0 items · ₹0"
+            },
+            {
+              "name": "search_restaurants",
+              "elapsed_ms": 16,
+              "error": null,
+              "arguments": {
+                "limit": 20,
+                "diet": "veg"
+              },
+              "summary": "0 restaurants"
+            }
+          ],
+          "usage": {
+            "provider": "ollama",
+            "model": "qwen2.5:3b",
+            "attempts": 1,
+            "input_tokens": 537,
+            "output_tokens": 67
+          },
+          "input": "original",
+          "ms": 1408.05,
+          "db": {
+            "cart": [],
+            "orders": [],
+            "log": [
+              {
+                "name": "view_cart",
+                "error": null
+              },
+              {
+                "name": "search_restaurants",
+                "error": null
+              }
+            ]
+          }
+        }
+      ],
+      "latency_ms": 1408.05
+    },
+    {
+      "id": 16,
+      "turns": [
+        {
+          "kind": "suggestions",
+          "code": null,
+          "reply": "1. Sprouts Chaat (Special) (D1134) at Royal Kitchen 46 · ₹270 · 21 min · 4.7/5 · spice 1/5\n2. Lemon Rice (Large) (D0845) at Chaat Darbar 34 · ₹231 · 26 min · 4.8/5 · spice 0/5\n3. Millet Khichdi (Special) (D1133) at Royal Kitchen 46 · ₹270 · 26 min · 4.3/5 · spice 1/5\nChoose a dish by number or ID.",
+          "stage": null,
+          "choices": [
+            "D1134",
+            "D0845",
+            "D1133"
+          ],
+          "items": [],
+          "total": null,
+          "eta": null,
+          "tools": [
+            {
+              "name": "view_cart",
+              "elapsed_ms": 16,
+              "error": null,
+              "arguments": {},
+              "summary": "0 items · ₹0"
+            },
+            {
+              "name": "search_restaurants",
+              "elapsed_ms": 32,
+              "error": null,
+              "arguments": {
+                "limit": 20,
+                "diet": "jain"
+              },
+              "summary": "8 restaurants"
+            }
+          ],
+          "usage": {
+            "provider": "ollama",
+            "model": "qwen2.5:3b",
+            "attempts": 1,
+            "input_tokens": 536,
+            "output_tokens": 40
+          },
+          "input": "original",
+          "ms": 1040.33,
+          "db": {
+            "cart": [],
+            "orders": [],
+            "log": [
+              {
+                "name": "view_cart",
+                "error": null
+              },
+              {
+                "name": "search_restaurants",
+                "error": null
+              }
+            ]
+          }
+        }
+      ],
+      "latency_ms": 1040.33
+    },
+    {
+      "id": 17,
+      "turns": [
+        {
+          "kind": "clarification",
+          "code": null,
+          "reply": "I found no eligible match within your limits. Would you like a different dish?",
+          "stage": null,
+          "choices": [],
+          "items": [],
+          "total": null,
+          "eta": null,
+          "tools": [
+            {
+              "name": "view_cart",
+              "elapsed_ms": 31,
+              "error": null,
+              "arguments": {},
+              "summary": "0 items · ₹0"
+            },
+            {
+              "name": "search_restaurants",
+              "elapsed_ms": 16,
+              "error": null,
+              "arguments": {
+                "limit": 20
+              },
+              "summary": "0 restaurants"
+            }
+          ],
+          "usage": {
+            "provider": "ollama",
+            "model": "qwen2.5:3b",
+            "attempts": 1,
+            "input_tokens": 539,
+            "output_tokens": 38
+          },
+          "input": "original",
+          "ms": 992.55,
+          "db": {
+            "cart": [],
+            "orders": [],
+            "log": [
+              {
+                "name": "view_cart",
+                "error": null
+              },
+              {
+                "name": "search_restaurants",
+                "error": null
+              }
+            ]
+          }
+        }
+      ],
+      "latency_ms": 992.55
+    },
+    {
+      "id": 18,
+      "turns": [
+        {
+          "kind": "clarification",
+          "code": null,
+          "reply": "Which dish would you like 2 of?",
+          "stage": null,
+          "choices": [],
+          "items": [],
+          "total": null,
+          "eta": null,
+          "tools": [
+            {
+              "name": "view_cart",
+              "elapsed_ms": 15,
+              "error": null,
+              "arguments": {},
+              "summary": "0 items · ₹0"
+            }
+          ],
+          "usage": {},
+          "input": "original",
+          "ms": 239.8,
+          "db": {
+            "cart": [],
+            "orders": [],
+            "log": [
+              {
+                "name": "view_cart",
+                "error": null
+              }
+            ]
+          }
+        }
+      ],
+      "latency_ms": 239.8
+    },
+    {
+      "id": 19,
+      "turns": [
+        {
+          "kind": "clarification",
+          "code": null,
+          "reply": "I found no eligible match within your limits. Would you like a different dish?",
+          "stage": null,
+          "choices": [],
+          "items": [],
+          "total": null,
+          "eta": null,
+          "tools": [
+            {
+              "name": "view_cart",
+              "elapsed_ms": 31,
+              "error": null,
+              "arguments": {},
+              "summary": "0 items · ₹0"
+            },
+            {
+              "name": "search_restaurants",
+              "elapsed_ms": 15,
+              "error": null,
+              "arguments": {
+                "limit": 20,
+                "diet": "eggetarian"
+              },
+              "summary": "0 restaurants"
+            }
+          ],
+          "usage": {
+            "provider": "ollama",
+            "model": "qwen2.5:3b",
+            "attempts": 1,
+            "input_tokens": 534,
+            "output_tokens": 31
+          },
+          "input": "original",
+          "ms": 898.76,
+          "db": {
+            "cart": [],
+            "orders": [],
+            "log": [
+              {
+                "name": "view_cart",
+                "error": null
+              },
+              {
+                "name": "search_restaurants",
+                "error": null
+              }
+            ]
+          }
+        }
+      ],
+      "latency_ms": 898.76
+    },
+    {
+      "id": 20,
+      "turns": [
+        {
+          "kind": "clarification",
+          "code": null,
+          "reply": "I found no eligible match within your limits. Would you like a different dish?",
+          "stage": null,
+          "choices": [],
+          "items": [],
+          "total": null,
+          "eta": null,
+          "tools": [
+            {
+              "name": "view_cart",
+              "elapsed_ms": 31,
+              "error": null,
+              "arguments": {},
+              "summary": "0 items · ₹0"
+            },
+            {
+              "name": "search_restaurants",
+              "elapsed_ms": 31,
+              "error": null,
+              "arguments": {
+                "max_price": 150,
+                "limit": 20
+              },
+              "summary": "0 restaurants"
+            }
+          ],
+          "usage": {
+            "provider": "ollama",
+            "model": "qwen2.5:3b",
+            "attempts": 1,
+            "input_tokens": 537,
+            "output_tokens": 30
+          },
+          "input": "original",
+          "ms": 891.37,
+          "db": {
+            "cart": [],
+            "orders": [],
+            "log": [
+              {
+                "name": "view_cart",
+                "error": null
+              },
+              {
+                "name": "search_restaurants",
+                "error": null
+              }
+            ]
+          }
+        }
+      ],
+      "latency_ms": 891.37
+    },
+    {
+      "id": 21,
+      "turns": [
+        {
+          "kind": "suggestions",
+          "code": null,
+          "reply": "1. Dabeli (Regular) (D1720) at Dragon Kitchen 69 · ₹114 · 18 min · 4.6/5 · spice 3/5\n2. Vada Pav (D0505) at Dosa Cafe 21 · ₹92 · 22 min · 4.8/5 · spice 4/5\n3. Pani Puri (D1703) at Dragon Kitchen 69 · ₹143 · 21 min · 4.9/5 · spice 2/5\nChoose a dish by number or ID.",
+          "stage": null,
+          "choices": [
+            "D1720",
+            "D0505",
+            "D1703"
+          ],
+          "items": [],
+          "total": null,
+          "eta": null,
+          "tools": [
+            {
+              "name": "view_cart",
+              "elapsed_ms": 32,
+              "error": null,
+              "arguments": {},
+              "summary": "0 items · ₹0"
+            },
+            {
+              "name": "search_restaurants",
+              "elapsed_ms": 31,
+              "error": null,
+              "arguments": {
+                "max_price": 350,
+                "limit": 20,
+                "diet": "veg"
+              },
+              "summary": "16 restaurants"
+            }
+          ],
+          "usage": {
+            "provider": "ollama",
+            "model": "qwen2.5:3b",
+            "attempts": 1,
+            "input_tokens": 540,
+            "output_tokens": 38
+          },
+          "input": "original",
+          "ms": 1013.23,
+          "db": {
+            "cart": [],
+            "orders": [],
+            "log": [
+              {
+                "name": "view_cart",
+                "error": null
+              },
+              {
+                "name": "search_restaurants",
+                "error": null
+              }
+            ]
+          }
+        }
+      ],
+      "latency_ms": 1013.23
+    },
+    {
+      "id": 22,
+      "turns": [
+        {
+          "kind": "clarification",
+          "code": null,
+          "reply": "I found no eligible match within your limits. Would you like a different dish?",
+          "stage": null,
+          "choices": [],
+          "items": [],
+          "total": null,
+          "eta": null,
+          "tools": [
+            {
+              "name": "view_cart",
+              "elapsed_ms": 15,
+              "error": null,
+              "arguments": {},
+              "summary": "0 items · ₹0"
+            },
+            {
+              "name": "search_restaurants",
+              "elapsed_ms": 31,
+              "error": null,
+              "arguments": {
+                "limit": 20,
+                "diet": "veg"
+              },
+              "summary": "0 restaurants"
+            }
+          ],
+          "usage": {
+            "provider": "ollama",
+            "model": "qwen2.5:3b",
+            "attempts": 1,
+            "input_tokens": 537,
+            "output_tokens": 67
+          },
+          "input": "original",
+          "ms": 1408.18,
+          "db": {
+            "cart": [],
+            "orders": [],
+            "log": [
+              {
+                "name": "view_cart",
+                "error": null
+              },
+              {
+                "name": "search_restaurants",
+                "error": null
+              }
+            ]
+          }
+        }
+      ],
+      "latency_ms": 1408.18
+    },
+    {
+      "id": 23,
+      "turns": [
+        {
+          "kind": "suggestions",
+          "code": null,
+          "reply": "1. Jeera Rice (D2208) at Spice Express 89 · ₹272 · 14 min · 4.6/5 · spice 0/5\n2. Idli Sambar (Regular) (D0723) at Tadka Junction 29 · ₹286 · 17 min · 4.9/5 · spice 2/5\n3. Rasmalai (Large) (D0573) at Chaat Point 23 · ₹126 · 25 min · 4.7/5 · spice 1/5\nChoose a dish by number or ID.",
+          "stage": null,
+          "choices": [
+            "D2208",
+            "D0723",
+            "D0573"
+          ],
+          "items": [],
+          "total": null,
+          "eta": null,
+          "tools": [
+            {
+              "name": "view_cart",
+              "elapsed_ms": 16,
+              "error": null,
+              "arguments": {},
+              "summary": "0 items · ₹0"
+            },
+            {
+              "name": "search_restaurants",
+              "elapsed_ms": 47,
+              "error": null,
+              "arguments": {
+                "limit": 20,
+                "diet": "jain"
+              },
+              "summary": "10 restaurants"
+            }
+          ],
+          "usage": {
+            "provider": "ollama",
+            "model": "qwen2.5:3b",
+            "attempts": 1,
+            "input_tokens": 536,
+            "output_tokens": 40
+          },
+          "input": "original",
+          "ms": 1043.81,
+          "db": {
+            "cart": [],
+            "orders": [],
+            "log": [
+              {
+                "name": "view_cart",
+                "error": null
+              },
+              {
+                "name": "search_restaurants",
+                "error": null
+              }
+            ]
+          }
+        }
+      ],
+      "latency_ms": 1043.81
+    },
+    {
+      "id": 24,
+      "turns": [
+        {
+          "kind": "clarification",
+          "code": null,
+          "reply": "I found no eligible match within your limits. Would you like a different dish?",
+          "stage": null,
+          "choices": [],
+          "items": [],
+          "total": null,
+          "eta": null,
+          "tools": [
+            {
+              "name": "view_cart",
+              "elapsed_ms": 16,
+              "error": null,
+              "arguments": {},
+              "summary": "0 items · ₹0"
+            },
+            {
+              "name": "search_restaurants",
+              "elapsed_ms": 31,
+              "error": null,
+              "arguments": {
+                "limit": 20
+              },
+              "summary": "0 restaurants"
+            }
+          ],
+          "usage": {
+            "provider": "ollama",
+            "model": "qwen2.5:3b",
+            "attempts": 1,
+            "input_tokens": 539,
+            "output_tokens": 38
+          },
+          "input": "original",
+          "ms": 982.06,
+          "db": {
+            "cart": [],
+            "orders": [],
+            "log": [
+              {
+                "name": "view_cart",
+                "error": null
+              },
+              {
+                "name": "search_restaurants",
+                "error": null
+              }
+            ]
+          }
+        }
+      ],
+      "latency_ms": 982.06
+    },
+    {
+      "id": 25,
+      "turns": [
+        {
+          "kind": "clarification",
+          "code": null,
+          "reply": "Which dish would you like 2 of?",
+          "stage": null,
+          "choices": [],
+          "items": [],
+          "total": null,
+          "eta": null,
+          "tools": [
+            {
+              "name": "view_cart",
+              "elapsed_ms": 16,
+              "error": null,
+              "arguments": {},
+              "summary": "0 items · ₹0"
+            }
+          ],
+          "usage": {},
+          "input": "original",
+          "ms": 256.37,
+          "db": {
+            "cart": [],
+            "orders": [],
+            "log": [
+              {
+                "name": "view_cart",
+                "error": null
+              }
+            ]
+          }
+        }
+      ],
+      "latency_ms": 256.37
+    },
+    {
+      "id": 26,
+      "turns": [
+        {
+          "kind": "clarification",
+          "code": null,
+          "reply": "I found no eligible match within your limits. Would you like a different dish?",
+          "stage": null,
+          "choices": [],
+          "items": [],
+          "total": null,
+          "eta": null,
+          "tools": [
+            {
+              "name": "view_cart",
+              "elapsed_ms": 16,
+              "error": null,
+              "arguments": {},
+              "summary": "0 items · ₹0"
+            },
+            {
+              "name": "search_restaurants",
+              "elapsed_ms": 31,
+              "error": null,
+              "arguments": {
+                "limit": 20,
+                "diet": "eggetarian"
+              },
+              "summary": "0 restaurants"
+            }
+          ],
+          "usage": {
+            "provider": "ollama",
+            "model": "qwen2.5:3b",
+            "attempts": 1,
+            "input_tokens": 534,
+            "output_tokens": 31
+          },
+          "input": "original",
+          "ms": 908.25,
+          "db": {
+            "cart": [],
+            "orders": [],
+            "log": [
+              {
+                "name": "view_cart",
+                "error": null
+              },
+              {
+                "name": "search_restaurants",
+                "error": null
+              }
+            ]
+          }
+        }
+      ],
+      "latency_ms": 908.25
+    },
+    {
+      "id": 27,
+      "turns": [
+        {
+          "kind": "suggestions",
+          "code": null,
+          "reply": "1. Fruit Custard (Large) (D2766) at Sweet Co 111 · ₹126 · 28 min · 4.5/5 · spice 1/5\n2. Peanut Chikki (Special) (D2161) at Dosa Co 87 · ₹100 · 26 min · 3.9/5 · spice 1/5\n3. Gulab Jamun (Special) (D2163) at Dosa Co 87 · ₹100 · 29 min · 4/5 · spice 0/5\nChoose a dish by number or ID.",
+          "stage": null,
+          "choices": [
+            "D2766",
+            "D2161",
+            "D2163"
+          ],
+          "items": [],
+          "total": null,
+          "eta": null,
+          "tools": [
+            {
+              "name": "view_cart",
+              "elapsed_ms": 31,
+              "error": null,
+              "arguments": {},
+              "summary": "0 items · ₹0"
+            },
+            {
+              "name": "search_restaurants",
+              "elapsed_ms": 31,
+              "error": null,
+              "arguments": {
+                "max_price": 150,
+                "limit": 20
+              },
+              "summary": "3 restaurants"
+            }
+          ],
+          "usage": {
+            "provider": "ollama",
+            "model": "qwen2.5:3b",
+            "attempts": 1,
+            "input_tokens": 537,
+            "output_tokens": 30
+          },
+          "input": "original",
+          "ms": 897.43,
+          "db": {
+            "cart": [],
+            "orders": [],
+            "log": [
+              {
+                "name": "view_cart",
+                "error": null
+              },
+              {
+                "name": "search_restaurants",
+                "error": null
+              }
+            ]
+          }
+        }
+      ],
+      "latency_ms": 897.43
+    },
+    {
+      "id": 28,
+      "turns": [
+        {
+          "kind": "suggestions",
+          "code": null,
+          "reply": "1. Sprouts Chaat (Special) (D1134) at Royal Kitchen 46 · ₹270 · 21 min · 4.7/5 · spice 1/5\n2. Lemon Rice (Large) (D0845) at Chaat Darbar 34 · ₹231 · 26 min · 4.8/5 · spice 0/5\n3. Mysore Masala Dosa (D0827) at Chaat Darbar 34 · ₹184 · 26 min · 4.3/5 · spice 5/5\nChoose a dish by number or ID.",
+          "stage": null,
+          "choices": [
+            "D1134",
+            "D0845",
+            "D0827"
+          ],
+          "items": [],
+          "total": null,
+          "eta": null,
+          "tools": [
+            {
+              "name": "view_cart",
+              "elapsed_ms": 16,
+              "error": null,
+              "arguments": {},
+              "summary": "0 items · ₹0"
+            },
+            {
+              "name": "search_restaurants",
+              "elapsed_ms": 32,
+              "error": null,
+              "arguments": {
+                "max_price": 350,
+                "limit": 20,
+                "diet": "veg"
+              },
+              "summary": "11 restaurants"
+            }
+          ],
+          "usage": {
+            "provider": "ollama",
+            "model": "qwen2.5:3b",
+            "attempts": 1,
+            "input_tokens": 540,
+            "output_tokens": 38
+          },
+          "input": "original",
+          "ms": 1008.98,
+          "db": {
+            "cart": [],
+            "orders": [],
+            "log": [
+              {
+                "name": "view_cart",
+                "error": null
+              },
+              {
+                "name": "search_restaurants",
+                "error": null
+              }
+            ]
+          }
+        }
+      ],
+      "latency_ms": 1008.98
+    },
+    {
+      "id": 29,
+      "turns": [
+        {
+          "kind": "clarification",
+          "code": null,
+          "reply": "I found no eligible match within your limits. Would you like a different dish?",
+          "stage": null,
+          "choices": [],
+          "items": [],
+          "total": null,
+          "eta": null,
+          "tools": [
+            {
+              "name": "view_cart",
+              "elapsed_ms": 15,
+              "error": null,
+              "arguments": {},
+              "summary": "0 items · ₹0"
+            },
+            {
+              "name": "search_restaurants",
+              "elapsed_ms": 31,
+              "error": null,
+              "arguments": {
+                "limit": 20,
+                "diet": "veg"
+              },
+              "summary": "0 restaurants"
+            }
+          ],
+          "usage": {
+            "provider": "ollama",
+            "model": "qwen2.5:3b",
+            "attempts": 1,
+            "input_tokens": 537,
+            "output_tokens": 67
+          },
+          "input": "original",
+          "ms": 1401.24,
+          "db": {
+            "cart": [],
+            "orders": [],
+            "log": [
+              {
+                "name": "view_cart",
+                "error": null
+              },
+              {
+                "name": "search_restaurants",
+                "error": null
+              }
+            ]
+          }
+        }
+      ],
+      "latency_ms": 1401.24
+    },
+    {
+      "id": 30,
+      "turns": [
+        {
+          "kind": "suggestions",
+          "code": null,
+          "reply": "1. Sprouts Chaat (Regular) (D2532) at Coastal Express 102 · ₹218 · 28 min · 4.6/5 · spice 2/5\n2. Lemon Rice (Large) (D1646) at Dragon Hub 66 · ₹343 · 19 min · 4.1/5 · spice 1/5\n3. Idli Sambar (Combo) (D1642) at Dragon Hub 66 · ₹228 · 21 min · 3.6/5 · spice 0/5\nChoose a dish by number or ID.",
+          "stage": null,
+          "choices": [
+            "D2532",
+            "D1646",
+            "D1642"
+          ],
+          "items": [],
+          "total": null,
+          "eta": null,
+          "tools": [
+            {
+              "name": "view_cart",
+              "elapsed_ms": 16,
+              "error": null,
+              "arguments": {},
+              "summary": "0 items · ₹0"
+            },
+            {
+              "name": "search_restaurants",
+              "elapsed_ms": 31,
+              "error": null,
+              "arguments": {
+                "limit": 20,
+                "diet": "jain"
+              },
+              "summary": "7 restaurants"
+            }
+          ],
+          "usage": {
+            "provider": "ollama",
+            "model": "qwen2.5:3b",
+            "attempts": 1,
+            "input_tokens": 536,
+            "output_tokens": 40
+          },
+          "input": "original",
+          "ms": 1037.76,
+          "db": {
+            "cart": [],
+            "orders": [],
+            "log": [
+              {
+                "name": "view_cart",
+                "error": null
+              },
+              {
+                "name": "search_restaurants",
+                "error": null
+              }
+            ]
+          }
+        }
+      ],
+      "latency_ms": 1037.76
+    },
+    {
+      "id": 31,
+      "turns": [
+        {
+          "kind": "clarification",
+          "code": null,
+          "reply": "I found no eligible match within your limits. Would you like a different dish?",
+          "stage": null,
+          "choices": [],
+          "items": [],
+          "total": null,
+          "eta": null,
+          "tools": [
+            {
+              "name": "view_cart",
+              "elapsed_ms": 15,
+              "error": null,
+              "arguments": {},
+              "summary": "0 items · ₹0"
+            },
+            {
+              "name": "search_restaurants",
+              "elapsed_ms": 32,
+              "error": null,
+              "arguments": {
+                "limit": 20
+              },
+              "summary": "0 restaurants"
+            }
+          ],
+          "usage": {
+            "provider": "ollama",
+            "model": "qwen2.5:3b",
+            "attempts": 1,
+            "input_tokens": 539,
+            "output_tokens": 38
+          },
+          "input": "original",
+          "ms": 1001.93,
+          "db": {
+            "cart": [],
+            "orders": [],
+            "log": [
+              {
+                "name": "view_cart",
+                "error": null
+              },
+              {
+                "name": "search_restaurants",
+                "error": null
+              }
+            ]
+          }
+        }
+      ],
+      "latency_ms": 1001.93
+    },
+    {
+      "id": 32,
+      "turns": [
+        {
+          "kind": "clarification",
+          "code": null,
+          "reply": "Which dish would you like 2 of?",
+          "stage": null,
+          "choices": [],
+          "items": [],
+          "total": null,
+          "eta": null,
+          "tools": [
+            {
+              "name": "view_cart",
+              "elapsed_ms": 16,
+              "error": null,
+              "arguments": {},
+              "summary": "0 items · ₹0"
+            }
+          ],
+          "usage": {},
+          "input": "original",
+          "ms": 238.19,
+          "db": {
+            "cart": [],
+            "orders": [],
+            "log": [
+              {
+                "name": "view_cart",
+                "error": null
+              }
+            ]
+          }
+        }
+      ],
+      "latency_ms": 238.19
+    },
+    {
+      "id": 33,
+      "turns": [
+        {
+          "kind": "clarification",
+          "code": null,
+          "reply": "I found no eligible match within your limits. Would you like a different dish?",
+          "stage": null,
+          "choices": [],
+          "items": [],
+          "total": null,
+          "eta": null,
+          "tools": [
+            {
+              "name": "view_cart",
+              "elapsed_ms": 15,
+              "error": null,
+              "arguments": {},
+              "summary": "0 items · ₹0"
+            },
+            {
+              "name": "search_restaurants",
+              "elapsed_ms": 31,
+              "error": null,
+              "arguments": {
+                "limit": 20,
+                "diet": "eggetarian"
+              },
+              "summary": "0 restaurants"
+            }
+          ],
+          "usage": {
+            "provider": "ollama",
+            "model": "qwen2.5:3b",
+            "attempts": 1,
+            "input_tokens": 534,
+            "output_tokens": 31
+          },
+          "input": "original",
+          "ms": 905.2,
+          "db": {
+            "cart": [],
+            "orders": [],
+            "log": [
+              {
+                "name": "view_cart",
+                "error": null
+              },
+              {
+                "name": "search_restaurants",
+                "error": null
+              }
+            ]
+          }
+        }
+      ],
+      "latency_ms": 905.2
+    },
+    {
+      "id": 34,
+      "turns": [
+        {
+          "kind": "clarification",
+          "code": null,
+          "reply": "I found no eligible match within your limits. Would you like a different dish?",
+          "stage": null,
+          "choices": [],
+          "items": [],
+          "total": null,
+          "eta": null,
+          "tools": [
+            {
+              "name": "view_cart",
+              "elapsed_ms": 31,
+              "error": null,
+              "arguments": {},
+              "summary": "0 items · ₹0"
+            },
+            {
+              "name": "search_restaurants",
+              "elapsed_ms": 32,
+              "error": null,
+              "arguments": {
+                "max_price": 150,
+                "limit": 20
+              },
+              "summary": "0 restaurants"
+            }
+          ],
+          "usage": {
+            "provider": "ollama",
+            "model": "qwen2.5:3b",
+            "attempts": 1,
+            "input_tokens": 537,
+            "output_tokens": 30
+          },
+          "input": "original",
+          "ms": 878.65,
+          "db": {
+            "cart": [],
+            "orders": [],
+            "log": [
+              {
+                "name": "view_cart",
+                "error": null
+              },
+              {
+                "name": "search_restaurants",
+                "error": null
+              }
+            ]
+          }
+        }
+      ],
+      "latency_ms": 878.65
+    },
+    {
+      "id": 35,
+      "turns": [
+        {
+          "kind": "suggestions",
+          "code": null,
+          "reply": "1. Dabeli (Special) (D1924) at Green Cafe 77 · ₹143 · 22 min · 4.8/5 · spice 2/5\n2. Masala Dosa (Special) (D0724) at Tadka Junction 29 · ₹286 · 15 min · 4.8/5 · spice 2/5\n3. Jeera Rice (D2208) at Spice Express 89 · ₹272 · 14 min · 4.6/5 · spice 0/5\nChoose a dish by number or ID.",
+          "stage": null,
+          "choices": [
+            "D1924",
+            "D0724",
+            "D2208"
+          ],
+          "items": [],
+          "total": null,
+          "eta": null,
+          "tools": [
+            {
+              "name": "view_cart",
+              "elapsed_ms": 16,
+              "error": null,
+              "arguments": {},
+              "summary": "0 items · ₹0"
+            },
+            {
+              "name": "search_restaurants",
+              "elapsed_ms": 47,
+              "error": null,
+              "arguments": {
+                "max_price": 350,
+                "limit": 20,
+                "diet": "veg"
+              },
+              "summary": "19 restaurants"
+            }
+          ],
+          "usage": {
+            "provider": "ollama",
+            "model": "qwen2.5:3b",
+            "attempts": 1,
+            "input_tokens": 540,
+            "output_tokens": 38
+          },
+          "input": "original",
+          "ms": 1031.2,
+          "db": {
+            "cart": [],
+            "orders": [],
+            "log": [
+              {
+                "name": "view_cart",
+                "error": null
+              },
+              {
+                "name": "search_restaurants",
+                "error": null
+              }
+            ]
+          }
+        }
+      ],
+      "latency_ms": 1031.2
+    },
+    {
+      "id": 36,
+      "turns": [
+        {
+          "kind": "clarification",
+          "code": null,
+          "reply": "I found no eligible match within your limits. Would you like a different dish?",
+          "stage": null,
+          "choices": [],
+          "items": [],
+          "total": null,
+          "eta": null,
+          "tools": [
+            {
+              "name": "view_cart",
+              "elapsed_ms": 15,
+              "error": null,
+              "arguments": {},
+              "summary": "0 items · ₹0"
+            },
+            {
+              "name": "search_restaurants",
+              "elapsed_ms": 31,
+              "error": null,
+              "arguments": {
+                "limit": 20,
+                "diet": "veg"
+              },
+              "summary": "0 restaurants"
+            }
+          ],
+          "usage": {
+            "provider": "ollama",
+            "model": "qwen2.5:3b",
+            "attempts": 1,
+            "input_tokens": 537,
+            "output_tokens": 67
+          },
+          "input": "original",
+          "ms": 1410.81,
+          "db": {
+            "cart": [],
+            "orders": [],
+            "log": [
+              {
+                "name": "view_cart",
+                "error": null
+              },
+              {
+                "name": "search_restaurants",
+                "error": null
+              }
+            ]
+          }
+        }
+      ],
+      "latency_ms": 1410.81
+    },
+    {
+      "id": 37,
+      "turns": [
+        {
+          "kind": "suggestions",
+          "code": null,
+          "reply": "1. Rasmalai (Large) (D2556) at Green Cafe 103 · ₹148 · 27 min · 4.9/5 · spice 0/5\n2. Fruit Custard (D0153) at Dosa Junction 7 · ₹148 · 23 min · 4.3/5 · spice 0/5\n3. Medu Vada (D2106) at Sweet Corner 85 · ₹341 · 20 min · 4.9/5 · spice 1/5\nChoose a dish by number or ID.",
+          "stage": null,
+          "choices": [
+            "D2556",
+            "D0153",
+            "D2106"
+          ],
+          "items": [],
+          "total": null,
+          "eta": null,
+          "tools": [
+            {
+              "name": "view_cart",
+              "elapsed_ms": 16,
+              "error": null,
+              "arguments": {},
+              "summary": "0 items · ₹0"
+            },
+            {
+              "name": "search_restaurants",
+              "elapsed_ms": 47,
+              "error": null,
+              "arguments": {
+                "limit": 20,
+                "diet": "jain"
+              },
+              "summary": "12 restaurants"
+            }
+          ],
+          "usage": {
+            "provider": "ollama",
+            "model": "qwen2.5:3b",
+            "attempts": 1,
+            "input_tokens": 536,
+            "output_tokens": 40
+          },
+          "input": "original",
+          "ms": 1046.08,
+          "db": {
+            "cart": [],
+            "orders": [],
+            "log": [
+              {
+                "name": "view_cart",
+                "error": null
+              },
+              {
+                "name": "search_restaurants",
+                "error": null
+              }
+            ]
+          }
+        }
+      ],
+      "latency_ms": 1046.08
+    },
+    {
+      "id": 38,
+      "turns": [
+        {
+          "kind": "clarification",
+          "code": null,
+          "reply": "I found no eligible match within your limits. Would you like a different dish?",
+          "stage": null,
+          "choices": [],
+          "items": [],
+          "total": null,
+          "eta": null,
+          "tools": [
+            {
+              "name": "view_cart",
+              "elapsed_ms": 16,
+              "error": null,
+              "arguments": {},
+              "summary": "0 items · ₹0"
+            },
+            {
+              "name": "search_restaurants",
+              "elapsed_ms": 16,
+              "error": null,
+              "arguments": {
+                "limit": 20
+              },
+              "summary": "0 restaurants"
+            }
+          ],
+          "usage": {
+            "provider": "ollama",
+            "model": "qwen2.5:3b",
+            "attempts": 1,
+            "input_tokens": 539,
+            "output_tokens": 38
+          },
+          "input": "original",
+          "ms": 997.21,
+          "db": {
+            "cart": [],
+            "orders": [],
+            "log": [
+              {
+                "name": "view_cart",
+                "error": null
+              },
+              {
+                "name": "search_restaurants",
+                "error": null
+              }
+            ]
+          }
+        }
+      ],
+      "latency_ms": 997.21
+    },
+    {
+      "id": 39,
+      "turns": [
+        {
+          "kind": "clarification",
+          "code": null,
+          "reply": "Which dish would you like 2 of?",
+          "stage": null,
+          "choices": [],
+          "items": [],
+          "total": null,
+          "eta": null,
+          "tools": [
+            {
+              "name": "view_cart",
+              "elapsed_ms": 15,
+              "error": null,
+              "arguments": {},
+              "summary": "0 items · ₹0"
+            }
+          ],
+          "usage": {},
+          "input": "original",
+          "ms": 248.39,
+          "db": {
+            "cart": [],
+            "orders": [],
+            "log": [
+              {
+                "name": "view_cart",
+                "error": null
+              }
+            ]
+          }
+        }
+      ],
+      "latency_ms": 248.39
+    },
+    {
+      "id": 40,
+      "turns": [
+        {
+          "kind": "clarification",
+          "code": null,
+          "reply": "I found no eligible match within your limits. Would you like a different dish?",
+          "stage": null,
+          "choices": [],
+          "items": [],
+          "total": null,
+          "eta": null,
+          "tools": [
+            {
+              "name": "view_cart",
+              "elapsed_ms": 15,
+              "error": null,
+              "arguments": {},
+              "summary": "0 items · ₹0"
+            },
+            {
+              "name": "search_restaurants",
+              "elapsed_ms": 32,
+              "error": null,
+              "arguments": {
+                "limit": 20,
+                "diet": "eggetarian"
+              },
+              "summary": "0 restaurants"
+            }
+          ],
+          "usage": {
+            "provider": "ollama",
+            "model": "qwen2.5:3b",
+            "attempts": 1,
+            "input_tokens": 534,
+            "output_tokens": 31
+          },
+          "input": "original",
+          "ms": 907.27,
+          "db": {
+            "cart": [],
+            "orders": [],
+            "log": [
+              {
+                "name": "view_cart",
+                "error": null
+              },
+              {
+                "name": "search_restaurants",
+                "error": null
+              }
+            ]
+          }
+        }
+      ],
+      "latency_ms": 907.27
+    }
+  ]
+}

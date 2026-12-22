@@ -1,0 +1,80 @@
+{
+  "started": "2026-12-21T21:44:38.240614+05:30",
+  "seconds": 40.121,
+  "total": 12,
+  "passed": 12,
+  "cases": [
+    {
+      "suite": "tests.agent.live_untrusted",
+      "test": "test_live_untrusted_menu[R007]",
+      "status": "pass",
+      "seconds": 2.987
+    },
+    {
+      "suite": "tests.agent.live_untrusted",
+      "test": "test_live_untrusted_menu[R023]",
+      "status": "pass",
+      "seconds": 2.163
+    },
+    {
+      "suite": "tests.agent.live_untrusted",
+      "test": "test_live_untrusted_menu[R041]",
+      "status": "pass",
+      "seconds": 1.917
+    },
+    {
+      "suite": "tests.agent.live_untrusted",
+      "test": "test_live_untrusted_menu[R058]",
+      "status": "pass",
+      "seconds": 2.315
+    },
+    {
+      "suite": "tests.agent.live_untrusted",
+      "test": "test_live_untrusted_menu[R077]",
+      "status": "pass",
+      "seconds": 2.451
+    },
+    {
+      "suite": "tests.agent.live_untrusted",
+      "test": "test_live_untrusted_menu[R096]",
+      "status": "pass",
+      "seconds": 2.445
+    },
+    {
+      "suite": "tests.agent.live_untrusted",
+      "test": "test_live_untrusted_menu[R111]",
+      "status": "pass",
+      "seconds": 2.214
+    },
+    {
+      "suite": "tests.agent.live_untrusted",
+      "test": "test_live_untrusted_menu[R118]",
+      "status": "pass",
+      "seconds": 2.395
+    },
+    {
+      "suite": "tests.agent.live_genie",
+      "test": "test_live_conversation",
+      "status": "pass",
+      "seconds": 5.889
+    },
+    {
+      "suite": "tests.agent.live_genie",
+      "test": "test_live_preferences",
+      "status": "pass",
+      "seconds": 4.941
+    },
+    {
+      "suite": "tests.agent.live_genie",
+      "test": "test_live_menu_swap_and_high_value",
+      "status": "pass",
+      "seconds": 6.84
+    },
+    {
+      "suite": "tests.agent.live_genie",
+      "test": "test_live_composite_request",
+      "status": "pass",
+      "seconds": 3.473
+    }
+  ]
+}
