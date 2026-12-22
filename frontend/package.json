@@ -1,0 +1,29 @@
+{
+  "name": "twiggy-genie",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "test": "npm run build && cd .. && python -m pytest -q -s tests/browser_genie.py",
+    "format": "prettier --write src tests *.ts package.json tsconfig.json index.html"
+  },
+  "dependencies": {
+    "@fontsource-variable/plus-jakarta-sans": "5.3.1",
+    "@fontsource/dm-serif-display": "5.3.1",
+    "lucide-react": "1.94.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "prettier": "3.10.3",
+    "typescript": "7.1.2",
+    "vite": "8.4.5"
+  }
+}
