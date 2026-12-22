@@ -54,6 +54,22 @@ async def interpret(state: State, runtime: Runtime[Context]):
         }
     if route in ("cancel", "approve", "track"):
         return {"action": route}
+    # A named meal with explicit constraints is enough for read-only discovery.
+    # Guardrail routes carry no plan and never enter this fallback.
+    if (
+        plan
+        and plan.action == "clarify"
+        and re.search(
+            r"\b(?:breakfast|lunch|dinner|snacks?|meals?|food|dishes|options)\b", ctx.text
+        )
+        and not re.search(
+            r"\b(?:add|remove|edit|replace|update|buy|order|cart|checkout|cancel|approve|confirm)\b",
+            ctx.text,
+        )
+        and routing.explicit_filters(ctx.text)
+    ):
+        plan = plan.model_copy(update={"action": "search"})
+        c.memory["intent"] = "search"
     if not plan or plan.action == "clarify":
         return ask(c, "What dish or cuisine would you like?")
     catalog.constraints(c.memory, plan, ctx.text)
