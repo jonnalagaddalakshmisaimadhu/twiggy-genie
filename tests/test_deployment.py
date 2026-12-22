@@ -133,3 +133,49 @@ async def test_groq_adapter_offline(monkeypatch):
     with pytest.raises(Problem) as exc:
         await interpret(settings, "limited", {})
     assert exc.value.code == "PROVIDER_LIMIT"
+
+
+@pytest.mark.parametrize(
+    "status,code,expected,attempts",
+    [
+        (400, "tool_use_failed", None, 2),
+        (400, "tool_use_failed", "INVALID_PLAN", 2),
+        (400, "invalid_request_error", "PROVIDER_UNAVAILABLE", 1),
+        (401, "invalid_api_key", "PROVIDER_UNAVAILABLE", 1),
+        (429, "rate_limit_exceeded", "PROVIDER_LIMIT", 1),
+    ],
+)
+async def test_gpt_oss_planning_budget_and_retry(monkeypatch, status, code, expected, attempts):
+    settings = hosted(genie_model="openai/gpt-oss-20b")
+    stats = {}
+    requests = []
+
+    async def respond(request):
+        body = json.loads(request.content)
+        assert body["reasoning_effort"] == "low"
+        assert body["max_completion_tokens"] == 1024
+        assert body["tool_choice"] == "required" and not body["parallel_tool_calls"]
+        assert b"untrusted-generation" not in request.content
+        requests.append(body)
+        if len(requests) == 1 or expected:
+            return httpx.Response(
+                status,
+                json={"error": {"code": code, "failed_generation": "untrusted-generation"}},
+            )
+        fn = {"name": "plan_food_request", "arguments": '{"action":"search"}'}
+        return httpx.Response(
+            200, json={"choices": [{"message": {"tool_calls": [{"function": fn}]}}]}
+        )
+
+    client = httpx.AsyncClient
+    monkeypatch.setattr(
+        httpx, "AsyncClient", lambda **kw: client(transport=httpx.MockTransport(respond), **kw)
+    )
+    if expected:
+        with pytest.raises(Problem) as exc:
+            await interpret(settings, "Find lunch", stats)
+        assert exc.value.code == expected
+        assert "untrusted-generation" not in exc.value.message
+    else:
+        assert (await interpret(settings, "Find lunch", stats)).action == "search"
+    assert stats["attempts"] == len(requests) == attempts

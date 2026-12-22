@@ -100,6 +100,8 @@ def constraints(memory, plan, text):
         ),
         None,
     )
+    if not named and re.search(r"\bdessert\b", terms):
+        named = "Desserts"
     if named:
         requested["cuisine"] = named
     elif plan.cuisine and plan.cuisine.lower() in text and plan.cuisine.lower() not in GENERIC:
@@ -136,6 +138,8 @@ def choose_query(plan, text):
     if ident:
         return ident[0].upper()
     query = clean(plan.query or "")
+    if query in {"dessert", "desserts"} and re.search(r"\bdesserts?\b", text):
+        return None
     if not query or query in REFERENCES or query in POSITIONS or query.startswith("option "):
         return None
     if set(query.split()) <= GENERIC or re.fullmatch(RESTAURANT, query):

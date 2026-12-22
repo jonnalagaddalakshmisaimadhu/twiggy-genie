@@ -1,6 +1,6 @@
 import pytest
 
-from backend.app.agent.catalog import constraints
+from backend.app.agent.catalog import choose_query, constraints
 from backend.app.agent.provider import Plan, parse_call
 from backend.app.agent.routing import explicit_filters
 
@@ -23,6 +23,16 @@ def test_inclusive_and_exclusive(phrase, cap):
 def test_distinguish_duration_from_amount():
     assert explicit_filters("under 30 minutes") == {"max_eta": 29}
     assert explicit_filters("arrives in 30 minutes") == {"max_eta": 30}
+
+
+@pytest.mark.parametrize("plan", [Plan(), Plan(cuisine="Desserts"), Plan(query="dessert")])
+def test_dessert_category_is_preserved_across_model_outputs(plan):
+    text = "find a dessert under 250"
+    filters = constraints({}, plan, text)
+    assert filters["cuisine"] == "Desserts" and filters["budget"] == 249
+    assert choose_query(plan, text) is None
+    assert choose_query(Plan(query="brownie"), "brownie for dessert") == "brownie"
+    assert "cuisine" not in constraints({}, Plan(), "order from dessert house 7")
 
 
 def test_unstated_diet_and_branch_number():

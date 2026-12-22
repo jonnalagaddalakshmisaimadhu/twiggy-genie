@@ -117,6 +117,9 @@ async def interpret(settings: Settings, text: str, stats: dict) -> Plan:
             tool_choice="required",
             parallel_tool_calls=False,
         )
+        # GPT-OSS shares its completion budget between reasoning and the tool arguments.
+        if settings.genie_model in {"openai/gpt-oss-20b", "openai/gpt-oss-120b"}:
+            body.update(reasoning_effort="low", max_completion_tokens=1024)
     stats.update(provider=settings.genie_provider, model=settings.genie_model)
     try:
         async with httpx.AsyncClient(timeout=settings.genie_timeout * 0.8, trust_env=False) as api:
@@ -127,6 +130,17 @@ async def interpret(settings: Settings, text: str, stats: dict) -> Plan:
                     raise Problem(
                         "PROVIDER_LIMIT", "The language service is busy. Please try again later."
                     )
+                if not local and res.status_code == 400:
+                    # A rejected tool generation never reached MCP. Discard the failed
+                    # payload entirely and allow the same single retry as parse_call.
+                    error = res.json().get("error", {})
+                    if error.get("code") == "tool_use_failed":
+                        if attempt == 2:
+                            raise Problem("INVALID_PLAN", "Please rephrase your food request.")
+                        messages[0]["content"] += (
+                            "\nReturn exactly one plan_food_request call. Omit unknown fields."
+                        )
+                        continue
                 res.raise_for_status()
                 data = res.json()
                 usage = data if local else data.get("usage", {})
