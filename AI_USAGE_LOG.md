@@ -1,0 +1,50 @@
+# AI usage log
+
+## 21 December 2026 · Requirements and data inspection
+
+- The participant supplied the project instructions and requested the inspection and planning phase.
+- OpenAI Codex reviewed the signed-in India AI Open AI Engineer Build brief, scoring dialog, checklist, FAQs and public rules. It retrieved the organizer's v1 ZIP and inspected the README, both catalog formats and all 40 sample intents.
+- Codex wrote the read-only Python audit and planning documents. It ran the audit locally, compared JSON and CSV fields, checked relationships and reviewed anomalies including injected descriptions, spice zeroes and unavailable requests. See [inspection results](DATASET_AUDIT.md).
+- Codex proposed the technical design and interim defaults in [ARCHITECTURE.md](ARCHITECTURE.md). The deadline discrepancy, data redistribution terms and evaluation edge cases remain documented. No human implementation or independent review is claimed.
+- No application or live evaluation was produced during phase 1.
+
+## 21 December 2026 · Local commerce backend
+
+- Codex generated the FastAPI adapters, Pydantic validation, PostgreSQL schema and Alembic migration, private data importer, authentication and commerce services, simulator, Docker Compose setup, pinned Python environment, tests and updated documentation. The user requested the backend and test pass.
+- Windows Application Control rejected the psycopg binary. Codex chose asyncpg, checked loopback connectivity and used the existing PostgreSQL 17 Docker image. No security settings were changed. The project uses revocable opaque tokens. No JWT secret or model credentials are needed for these services.
+- Codex checked the official catalog twice against development storage. During review it corrected event ordering for cancellation at the same instant as acceptance, serialized cart reads against edits, made rate-limit tests deterministic, and measured duplicate attribute groups and spice-zero counts from PostgreSQL.
+- The final run passed 70 tests in 8.09 seconds, including real local HTTP, cross-user denial, simultaneous checkout, forced rollback and persisted lifecycle progression. Ruff, dependency checks and Alembic schema comparison passed. No official agent cases, external client tests or deployment verification were run. No independent human code review is claimed.
+
+## 21 December 2026 · Authenticated MCP and client verification
+
+- The user requested the eight mandatory tools, Streamable HTTP, per-user auth, secure checkout and deterministic guardrails. Codex reviewed the MCP SDK, transport, tool and Inspector documentation and wrote the server adapter, typed schemas, tool registry, client tests, setup instructions and traceability updates.
+- Codex connected the existing PostgreSQL services to the official Python SDK, pinned the Inspector CLI, and used private stdin for its credential and argument flags. The local workflow included an evaluation token, discovery, all eight required tools, scripted approval of one expected simulated preview, and REST history verification.
+- Codex tested direct protocol requests, expiry and revocation, session spoofing, cross-user and concurrent calls, rollback, stale previews, second approval, diet, allergens, pricing, injected descriptions and the POST limit. The [phase 3 run](PROGRESS.md) passed 90 tests, including 20 MCP tests. This phase did not use a language provider.
+
+## 21 December 2026 · LangGraph Genie
+
+- The user requested Genie with real MCP tools, multi-turn context, clarifications, cart modifications and human approval. OpenAI Codex implemented the [graph](backend/app/agent/graph.py), MCP client, native function-calling adapters, deterministic controls, PostgreSQL migration, API, server-sent events, tests and documentation. It reviewed the LangGraph, Ollama and Groq documentation.
+- No hosted key was configured. Codex tried the installed Qwen 3 4B model and observed timeouts and missing function calls. It switched to local Qwen 2.5 3B through Ollama. Tests exposed missing optional arguments, blank strings and invented filters. Codex limited model context, normalized blank optional text fields, validated constraints and bounded planning retries. It also updated stream handling to release interrupted turns.
+- Codex inspected the catalog when a test expected an unavailable Chinese dish. The test now verifies a no-match response before switching cuisine while preserving allergy, diet, spice and spending constraints. The live tests use genuine local model responses and an isolated PostgreSQL schema. Fault tests inject provider failures separately. See [run evidence](PROGRESS.md).
+- Authentication and approval transitions were exercised with scripted chat and button input. A human click, hosted Groq call, public deployment, independent human review and the official evaluation suite remain unverified.
+## 21 December 2026 · Responsive Genie web app
+
+- The user requested streaming chat, real tool traces, a live cart, order tracking and verification of interactive controls. OpenAI Codex implemented the React and TypeScript interface, event stream, tool metadata, static hosting, browser checks and documentation. OpenAI image generation produced the chef mascot, empty basket and illustrative dish photos. Prices, ratings and restaurant data come from the catalog.
+- Codex inspected desktop and mobile screenshots and tested the production build using Chrome and Playwright against the local application, PostgreSQL, MCP and Ollama. A production browser run caught an embedded font blocked by the content security policy. Codex changed the build to serve local font files and reran all eight scenarios successfully.
+- Tests used scripted user actions and an accelerated simulator. No real purchase, public deployment, physical device test or independent human review was performed. See [verification details](PROGRESS.md).
+## 21 December 2026 · Official sample and safety evaluation
+
+- The participant requested live runs of the supplied 40 cases, adversarial checks, fixes and a measured rerun. Codex built the [runner](evals/runner.py), [capture](evals/capture.py), [independent grader](evals/metrics.py), [security command](evals/security.py), tests and [report](EVALUATION.md). Codex used the existing pinned ZIP, an isolated test schema, real HTTP MCP and local Ollama. The model in Genie was Qwen 2.5 3B.
+- Codex examined failed tool arguments and observed a spurious diet, branch number ambiguity and empty optional enum. It corrected grounding, quantity handling, no-match prompts and a separately observed strict spending boundary. The agent received no expected results or case IDs. Both saved runs were checked by the same grader. Strict completion rose from 33/40 to 36/40 and the independent safety suite improved from 122/123 to 123/123.
+- Codex chose a conservative scoring convention for unexercised positive requirements. Cases 5, 6, 15 and 29 remain in the denominator. Approval replies were scripted. The tests provide local evidence only. No participant approval click, independent human review, real purchase, hidden evaluation, publication or deployment is claimed.
+
+## 22 December 2026 · Bonus features
+
+- The participant requested feasible bonus features with regression checks. OpenAI Codex implemented browser speech controls, Roman Hindi normalization, shared ordering with scoped membership, an Alembic migration, time-based suggestions and automated checks. It chose a separate versioned draft to keep access to personal carts and approval credentials private.
+- Codex ran the local model, real MCP and isolated PostgreSQL for Hinglish and repeated the supplied 40-case evaluation. The strict result remained 36/40. The independent defensive suite passed 123/123. Chrome automation used two isolated sessions and injected speech events. A Windows console encoding failure was resolved by removing a diagnostic print and using UTF-8.
+- Voice testing used simulated browser events. The time-based ranking uses no external weather provider. Audio hardware, a public demonstration and hidden competition tasks remain unverified. No real orders, external invitations or payments were sent.
+
+## 22 December 2026 · Repository preparation
+
+- The participant authorized publishing to the named GitHub repository and requested the same test, scan, commit, push and verification process for subsequent phases. Codex verified the account and remote, reviewed the proposed files, expanded ignore rules and removed the unused example database URL from Alembic configuration.
+- Codex used Gitleaks with redaction and checked for local configuration values. An additional pattern check flagged the variable placeholder in the local environment generator. Review confirmed that the password is generated at runtime. The initial import uses current module commits because no previous local or remote commits existed.
