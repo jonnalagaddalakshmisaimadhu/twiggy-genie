@@ -17,6 +17,7 @@ from ..config import Problem
 from ..schemas import Input
 from ..tables import conversations as threads
 from ..tables import messages, tool_logs
+from .preferences import Preferences, recent_preferences
 
 
 class Turn(Input):
@@ -51,6 +52,7 @@ class Conversation:
     profile: dict
     request: Turn
     pending: dict | None
+    preferences: Preferences = field(default_factory=Preferences)
     logs: list = field(default_factory=list)
     usage: dict = field(default_factory=dict)
     next_pending: dict | None = None
@@ -101,6 +103,7 @@ async def claim(state, token, request):
                 pass
         if request.decision and (not pending or str(request.approval_id) != pending["id"]):
             raise Problem("STALE_APPROVAL", "Request a fresh preview before approving.")
+        preferences = await recent_preferences(db, user)
         # Consume this turn's opportunity to reply, even on a disconnect or crash.
         await db.execute(
             update(threads)
@@ -121,6 +124,7 @@ async def claim(state, token, request):
         {k: profile[k] for k in ("city", "diet", "allergens", "budget")},
         request,
         pending,
+        preferences=preferences,
     )
 
 

@@ -127,9 +127,11 @@ def allowed(item, filters):
     )
 
 
-def rank(item):
+def rank(item, preferences=None):
     # One rating point is worth ten minutes or ₹200. Break ties by stable catalog ID.
     score = 10 * item["rating"] - item["eta_minutes"] - item["price"] / 20
+    if preferences:
+        score += preferences.bonus(item)
     return (-score, item["price"], item["eta_minutes"], item["id"])
 
 
@@ -164,7 +166,7 @@ def choice(memory, ref):
     return matches[0] if len(matches) == 1 else None
 
 
-async def discover(client, memory, plan, text, cart, quantity, fee):
+async def discover(client, memory, plan, text, cart, quantity, fee, preferences=None):
     filters = memory["filters"]
     current = choice(memory, plan.query) if plan.action in ("add", "order") else None
     query = current["id"] if current else choose_query(plan, text)
@@ -179,7 +181,7 @@ async def discover(client, memory, plan, text, cart, quantity, fee):
         result = await client.call("get_menu", restaurant_id=rid)
         restaurant_name = result["restaurant"]["name"]
         items = [
-            d | {"restaurant": restaurant_name}
+            d | {"restaurant": restaurant_name, "cuisine": result["restaurant"]["cuisine"]}
             for d in result["dishes"]
             if not query or query.lower() in d["name"].lower() or query == d["id"]
         ]
@@ -192,7 +194,7 @@ async def discover(client, memory, plan, text, cart, quantity, fee):
             "search_restaurants", query=query, max_price=filters.get("budget"), limit=20, **args
         )
         items = [
-            d | {"restaurant": r["name"]}
+            d | {"restaurant": r["name"], "cuisine": r["cuisine"]}
             for r in result["restaurants"]
             if r["is_open"] and (not branch or clean(r["name"]) == branch)
             for d in r["matching_dishes"]
@@ -210,7 +212,7 @@ async def discover(client, memory, plan, text, cart, quantity, fee):
         and d["eta_minutes"] <= eta
         and (maximum is None or subtotal + round(d["price"] * 100) * quantity + fee <= maximum)
     ]
-    return sorted(eligible, key=rank)
+    return sorted(eligible, key=lambda item: rank(item, preferences))
 
 
 def target(cart, memory, ref, text):

@@ -170,7 +170,14 @@ async def discover(state: State, runtime: Runtime[Context]):
         if re.fullmatch(routing.DISH, ref):
             return ask(c, "Which listed dish should I use?")
     choices = await catalog.discover(
-        ctx.client, memory, plan, ctx.text, cart, quantity, ctx.settings.delivery_fee_paise
+        ctx.client,
+        memory,
+        plan,
+        ctx.text,
+        cart,
+        quantity,
+        ctx.settings.delivery_fee_paise,
+        preferences=c.preferences if action in ("search", "menu") else None,
     )
     if not choices:
         memory["choices"] = []
