@@ -1,0 +1,26 @@
+x-postgres: &postgres
+  image: postgres:17-alpine
+  environment: &db-env
+    POSTGRES_USER: twiggy
+    POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run python scripts/local_env.py}
+    POSTGRES_DB: twiggy
+  healthcheck:
+    test: ["CMD-SHELL", "pg_isready -U twiggy -d $$POSTGRES_DB"]
+    interval: 2s
+    timeout: 3s
+    retries: 30
+services:
+  db:
+    <<: *postgres
+    ports: ["127.0.0.1:55432:5432"]
+    volumes: ["catalog:/var/lib/postgresql/data"]
+  test-db:
+    <<: *postgres
+    profiles: [test]
+    environment:
+      <<: *db-env
+      POSTGRES_DB: twiggy_test
+    ports: ["127.0.0.1:55433:5432"]
+    tmpfs: ["/var/lib/postgresql/data"]
+volumes:
+  catalog:
