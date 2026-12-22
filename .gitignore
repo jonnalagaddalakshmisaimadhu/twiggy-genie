@@ -69,4 +69,8 @@ build/
 test-results/
 playwright-report/
 evals/results/raw/
+# Preserve previously published curated evidence. Keep new local runs private.
+evals/results/*.json
+evals/results/*.csv
+evals/results/*.xml
 gitleaks-report.*
