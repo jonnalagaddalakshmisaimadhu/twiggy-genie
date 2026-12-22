@@ -122,7 +122,11 @@ def create_app(
         except Exception as exc:
             logger.error("request_id=%s exception=%s", request_id, type(exc).__name__)
             response = error(500, "INTERNAL_ERROR", "Request failed. Please retry.")
-        response.headers["Cache-Control"] = "no-store"
+        if response.headers.get("content-type", "").startswith("text/event-stream"):
+            response.headers["Cache-Control"] = "no-store, no-transform"
+            response.headers["X-Accel-Buffering"] = "no"
+        else:
+            response.headers["Cache-Control"] = "no-store"
         response.headers["X-Request-ID"] = request_id
         response.headers["X-Content-Type-Options"] = "nosniff"
         logger.info(
@@ -143,6 +147,12 @@ def create_app(
             "MCP-Protocol-Version",
             "Mcp-Session-Id",
             "Last-Event-ID",
+        ],
+        expose_headers=[
+            "X-Request-ID",
+            "MCP-Protocol-Version",
+            "Mcp-Session-Id",
+            "WWW-Authenticate",
         ],
     )
 

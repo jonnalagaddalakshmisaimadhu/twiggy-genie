@@ -48,6 +48,8 @@ Thumbs.db
 .idea/
 .vscode/
 .codex/
+.vercel/
+.render/
 *.tsbuildinfo
 *.local
 *.zip

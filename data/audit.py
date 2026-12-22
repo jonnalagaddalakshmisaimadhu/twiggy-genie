@@ -24,7 +24,7 @@ def check(valid, message):
 
 
 def inspect(path):
-    raw = path.read_bytes()
+    raw = path.getvalue() if isinstance(path, io.BytesIO) else path.read_bytes()
     digest = hashlib.sha256(raw).hexdigest()
     check(
         digest == SHA256, f"Unreviewed dataset version: {digest}. Review before updating the pin."
