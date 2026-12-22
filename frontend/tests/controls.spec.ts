@@ -267,8 +267,8 @@ test("two isolated browsers, reconnect, stale preview and order history paging",
   await home(other);
   const post = async (path: string, body: object) =>
     p.evaluate(
-      async ([path, body]) => {
-        const result = await fetch("/api/" + path, {
+      async ([path, body, origin]) => {
+        const result = await fetch(origin + "/api/" + path, {
           method: "POST",
           headers: {
             Authorization: "Bearer " + sessionStorage.getItem("twiggy.session"),
@@ -279,7 +279,7 @@ test("two isolated browsers, reconnect, stale preview and order history paging",
         if (!result.ok) throw Error("Test setup failed " + result.status);
         return result.json();
       },
-      [path, body] as const,
+      [path, body, process.env.GENIE_API!] as const,
     );
   await post("cart/items", { dish_id: "D0001" });
   await expect(p.locator(".line")).toHaveCount(1);
@@ -306,13 +306,13 @@ test("two isolated browsers, reconnect, stale preview and order history paging",
 test("chat history paging", async ({ page: p }) => {
   await home(p);
   await say(p, "Show my cart");
-  await p.evaluate(async () => {
+  await p.evaluate(async (origin) => {
     const headers = {
       Authorization: "Bearer " + sessionStorage.getItem("twiggy.session"),
       "Content-Type": "application/json",
     };
     for (let i = 0; i < 25; i++) {
-      const r = await fetch("/api/chat", {
+      const r = await fetch(origin + "/api/chat", {
         method: "POST",
         headers,
         body: JSON.stringify({
@@ -322,7 +322,7 @@ test("chat history paging", async ({ page: p }) => {
       });
       if (!r.ok) throw Error(String(r.status));
     }
-  });
+  }, process.env.GENIE_API!);
   await p.reload();
   await click(p, "Load earlier messages");
   await expect(p.locator(".userbubble")).toHaveCount(26);

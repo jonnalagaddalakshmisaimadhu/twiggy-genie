@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "build:vercel": "tsc --noEmit && vite build --mode vercel",
     "test": "npm run build && cd .. && python -m pytest -q -s tests/browser_genie.py",
     "format": "prettier --write src tests *.ts package.json tsconfig.json index.html"
   },

@@ -1,5 +1,7 @@
 # Progress and missing dependencies
 
+**22 December 2026 · [Deployment readiness](DEPLOYMENT.md).** A clean Linux Node 24 install and Vercel production build passed, as did the combined local build and Linux backend image. Five invalid frontend settings were rejected. The backend and MCP regression suite passed 172/172 in 74.37 s. Local Qwen passed 4/4 live tests. The same 11 browser scenarios passed both combined and across two origins. The container test passed in 16.61 s with a fresh PostgreSQL 17 database, migrations, verified catalog import, authorization, preflight, streaming, 13 MCP tools, checkout approval, restart and simulated delivery. Groq responses were mocked. No live key was available. Public hosting, managed PostgreSQL and proxy behavior remain unverified.
+
 **22 December 2026 · Initial publication.** The [public repository](https://github.com/jonnalagaddalakshmisaimadhu/twiggy-genie) had no refs and the local project contained no Git history at setup. The initial import groups existing work by module. Commit dates record the import. Earlier dates in this document refer to local development and tests. Follow the [publication workflow](AGENTS.md) on subsequent changes.
 
 **22 December 2026 · Phase 7 bonus features.** [Usage and reproduction](README.md#bonus-features) and [implementation decisions](ARCHITECTURE.md#bonus-features) cover editable voice drafts, read-aloud, common Hinglish requests, shared ordering and India-time meal suggestions.

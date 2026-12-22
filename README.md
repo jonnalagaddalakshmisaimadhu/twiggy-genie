@@ -1,6 +1,6 @@
 # Twiggy Genie
 
-[GitHub repository](https://github.com/jonnalagaddalakshmisaimadhu/twiggy-genie) · [Project progress](PROGRESS.md) · [Development workflow](AGENTS.md)
+[GitHub repository](https://github.com/jonnalagaddalakshmisaimadhu/twiggy-genie) · [Project progress](PROGRESS.md) · [Vercel and Render setup](DEPLOYMENT.md) · [Development workflow](AGENTS.md)
 
 A simulated food-ordering application for India AI Open, AI Engineer Build. The responsive Genie web interface connects to the LangGraph agent, which uses the same authenticated Streamable HTTP MCP server as external clients. The browser and MCP share PostgreSQL, catalog search, checkout, tracking and safety checks. All 40 official sample intents were run locally. Public hosting remains pending. No real orders or payments are made.
 

@@ -216,14 +216,14 @@ The [agent](backend/app/agent/routing.py) distinguishes strict spending caps fro
 
 ```mermaid
 flowchart LR
-    Browser --> Frontend[Static React hosting]
-    Browser --> Proxy[HTTPS API and streaming proxy]
+    Browser --> Frontend[Vercel static React build]
+    Browser --> Proxy[Render HTTPS ingress]
     Evaluator --> Proxy
     Proxy --> Backend[Always-on FastAPI and MCP]
     Backend --> PG[(Managed PostgreSQL)]
-    Backend --> Provider[Configured LLM]
-    Release[Private migration and seed job] --> PG
+    Backend --> Provider[Groq tool calling]
+    Backend --> Startup[Startup migration and catalog check] --> PG
     Monitor[Readiness and uptime checks] --> Proxy
 ```
 
-Validate long-lived streams, proxy buffering, CORS, timeouts, model quota, cold starts, pool capacity and restart durability. Hosting and provider choices are provisional. A single backend reduces operational complexity but shares capacity between model calls and MCP traffic. Bound concurrency and measure before scaling.
+The [hosting configuration](DEPLOYMENT.md) keeps streaming traffic on Render. The agent uses loopback for MCP. Local checks cover cross-origin access, streams and restart durability. Public proxy buffering, timeouts, model quota, cold starts and pool capacity still require live checks. Model calls and MCP traffic share one backend worker.

@@ -48,3 +48,8 @@
 
 - The participant authorized publishing to the named GitHub repository and requested the same test, scan, commit, push and verification process for subsequent phases. Codex verified the account and remote, reviewed the proposed files, expanded ignore rules and removed the unused example database URL from Alembic configuration.
 - Codex used Gitleaks with redaction and checked for local configuration values. An additional pattern check flagged the variable placeholder in the local environment generator. Review confirmed that the password is generated at runtime. The initial import uses current module commits because no previous local or remote commits existed.
+
+## 22 December 2026 · Deployment verification
+
+- The participant requested compatibility checks for Vercel and Render. Codex reviewed platform documentation, configured direct API and stream access, added runtime checks and built a Linux container with transactional migration and catalog bootstrap.
+- Codex tested production builds, both browser layouts, fresh PostgreSQL, restart recovery, MCP and local model calls. Groq tests used an offline response fixture. The [release checklist](DEPLOYMENT.md) separates local results from pending public checks. No service was deployed.

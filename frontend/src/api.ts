@@ -166,15 +166,20 @@ export async function request(
   signal?: AbortSignal,
 ) {
   const token = getToken();
-  const res = await fetch("/api" + path, {
-    method,
-    signal,
-    headers: {
-      ...(token ? { Authorization: "Bearer " + token } : {}),
-      ...(data ? { "Content-Type": "application/json" } : {}),
+  const res = await fetch(
+    (import.meta.env.VITE_API_ORIGIN || "") + "/api" + path,
+    {
+      redirect: "error",
+      credentials: "omit",
+      method,
+      signal,
+      headers: {
+        ...(token ? { Authorization: "Bearer " + token } : {}),
+        ...(data ? { "Content-Type": "application/json" } : {}),
+      },
+      body: data ? JSON.stringify(data) : undefined,
     },
-    body: data ? JSON.stringify(data) : undefined,
-  });
+  );
   if (!res.ok) {
     const value = await res.json().catch(() => null);
     if (
