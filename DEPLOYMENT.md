@@ -2,15 +2,41 @@
 
 ## Public services
 
-[Open Twiggy Genie](https://twiggy-genie-blue.vercel.app/) or check [API health](https://twiggy-genie-api-sv1b.onrender.com/health) and [catalog readiness](https://twiggy-genie-api-sv1b.onrender.com/ready). Connect a Streamable HTTP client to `https://twiggy-genie-api-sv1b.onrender.com/mcp` with the user's bearer. Use `POST https://twiggy-genie-api-sv1b.onrender.com/api/eval/token` for isolated simulated evaluation sessions. See [the token contract](REQUIREMENTS.md). Avoid sending personal data or credentials in chat.
+[Open Twiggy Genie](https://twiggy-genie-blue.vercel.app/) · [API health](https://twiggy-genie-blue.vercel.app/health) · [catalog readiness](https://twiggy-genie-blue.vercel.app/ready). The submission host serves both `POST /api/eval/token` and Streamable HTTP at `/mcp`. See [the request and response](README.md#try-the-api). Avoid sending personal data or credentials in chat.
 
 The first public release used the Vercel Hobby plan and a free Docker web service with PostgreSQL 17 in Singapore. The production browser origin is `https://twiggy-genie-blue.vercel.app`. Render accepts this exact origin. The example domains below are for a separate installation.
 
 **Availability risk.** The free database expires **21 January 2027**, ten days before the required end date. Arrange a backed-up migration or approve an upgrade before expiry. The [free web service](https://render.com/docs/free) sleeps after idle periods. Model quotas and cold starts can delay or interrupt requests. Continuous availability through 31 January has not been established.
 
+## Submission domain
+
+Vercel serves the UI and forwards the evaluator's paths to the same Render instance used by Genie. The initial static upload returned 404 for both endpoints. On 22 December, four [project routing rules](https://vercel.com/docs/routing/project-routing-rules) were published on the existing project without changing the UI files. The dashboard's first wildcard rule failed on nested paths. The following four **rewrites** are active. The dashboard uses regex capture syntax for the API rule. The [deployment file](frontend/vercel.json) uses Vercel's named rewrite syntax for a fresh build.
+
+| Match | Request path | Destination |
+| --- | --- | --- |
+| Equals | `/mcp` | `https://twiggy-genie-api-sv1b.onrender.com/mcp` |
+| Regex | `^/api/(.*)$` | `https://twiggy-genie-api-sv1b.onrender.com/api/$1` |
+| Equals | `/ready` | `https://twiggy-genie-api-sv1b.onrender.com/ready` |
+| Equals | `/health` | `https://twiggy-genie-api-sv1b.onrender.com/health` |
+
+Project rules take precedence over file rules. If changing backends, update the dashboard, deployment file and public frontend build origin together. Recheck the exact submission URL after every release. Preserve POST bodies, authorization, event streams, query parameters and upstream cache controls. Do not use a redirect or add credentials to a destination.
+
+- On 22 December the official Inspector listed 13 tools via Vercel, searched the catalog, read R001, added D0001, checked the cart, previewed and approved ₹343, placed, tracked and cancelled a simulated order. The revoked bearer received 401. Python SDK checks covered replay, malicious descriptions, isolation, stale confirmation, edits, typed errors and separate approval of ₹2,058.
+- One loopback assertion expected HTTP 421 for an unknown Host. The Vercel edge rejects an unrecognized hostname with 404 before it reaches the application. The deployed origin checks separately verified 403 for an unrelated Origin and 200 with SSE for the production Origin and a valid bearer.
+- On 23 December the [opt-in hosted suite](tests/mcp/hosted.py) passed both checks in 32.67 s, including token, profile, MCP cart and logout for 40/40 profiles. Before opening time R001 still exposed 25 menu entries and rejected cart additions. A real menu request via Inspector and two streamed chat turns passed. A cold readiness request took approximately 28 seconds. The static JS and CSS matched the rebuilt files.
+
 ## Releasing changes
 
-The deployed frontend is a [Vercel Drop](https://vercel.com/changelog/vercel-drop) upload of the production build from `efa934b`. The existing GitHub integration lacked access to this repository. No duplicate repository or extra permissions were created. Build in `frontend` using `VITE_API_ORIGIN=https://twiggy-genie-api-sv1b.onrender.com` and `npm run build:vercel`. For a static upload, copy only the compiled files into a clean staging directory and include a `vercel.json` with the `headers` section from [the source configuration](frontend/vercel.json). Scan the staged files, then upload them to the **existing** Vercel project. The public API origin is embedded during build.
+The UI is a [Vercel Drop](https://vercel.com/docs/drop) upload originally built from `efa934b`. Automatic deployment is off. From the repository root build the static application and package only its public files and the headers and rewrites from [the source configuration](frontend/vercel.json).
+
+```powershell
+$env:VITE_API_ORIGIN = "https://twiggy-genie-api-sv1b.onrender.com"
+npm.cmd run build:vercel --prefix frontend
+$zip = & .\.venv\Scripts\python.exe scripts/package_vercel.py
+gitleaks dir --redact --max-archive-depth=1 $zip
+```
+
+After confirming a clean scan, upload the resulting ZIP to the **existing** Vercel project for UI updates. The project-level routing release required no new UI upload. Run the hosted suite in [Verification](README.md#verification) and check a simulated checkout when Bengaluru restaurants are open.
 
 Render pulls the public GitHub repository. Automatic deployment is off. After verifying GitHub `main`, use Manual Deploy and check that the expected commit went live. Do not assume that a push releases either service.
 

@@ -1,6 +1,8 @@
 # Phase 9 engineering audit · 22 December 2026
 
-[Open Genie](https://twiggy-genie-blue.vercel.app/) · [Readiness](https://twiggy-genie-api-sv1b.onrender.com/ready) · [Public repository](https://github.com/jonnalagaddalakshmisaimadhu/twiggy-genie) · [Requirement-by-requirement evidence](REQUIREMENTS.md) · [Walkthrough](WALKTHROUGH_PREP.md)
+[Open Genie](https://twiggy-genie-blue.vercel.app/) · [Readiness](https://twiggy-genie-blue.vercel.app/ready) · [Public repository](https://github.com/jonnalagaddalakshmisaimadhu/twiggy-genie) · [Requirement-by-requirement evidence](REQUIREMENTS.md) · [Walkthrough](WALKTHROUGH_PREP.md)
+
+**23 December update** — The [submission domain](DEPLOYMENT.md#submission-domain) now serves both the evaluator token endpoint and MCP. Inspector checkout passed through Vercel. Fresh authenticated cart access passed for all 40 profiles. The [evaluation record](EVALUATION.md) distinguishes profile access, the interrupted Vercel run and complete sample scoring.
 
 **Status** — The application is live. Both checks of the 40 supplied intents passed 36. The most urgent open issue is database expiry on **21 January 2027**, ten days before the required availability window ends. The participant retains control of submission. No submission was made.
 
@@ -43,14 +45,14 @@ These test sets overlap. Counts are reported separately. All orders were simulat
 ## I–K. Public access
 
 1. Open the [app](https://twiggy-genie-blue.vercel.app/) and [repository](https://github.com/jonnalagaddalakshmisaimadhu/twiggy-genie) signed out. The public repository creation time was 22 December 2026 at 05:16:20 UTC, after the 21 December unlock.
-2. Check [API readiness](https://twiggy-genie-api-sv1b.onrender.com/ready). Send `POST /api/eval/token` with the [documented profile](REQUIREMENTS.md#data-user-identity-and-evaluator-access) to that API host. Keep the returned bearer private.
-3. Use `https://twiggy-genie-api-sv1b.onrender.com/mcp` in an authenticated Streamable HTTP client. [Inspector instructions](README.md#reproduce-the-real-client-test) cover discovery and menu retrieval. Opening that address in a normal tab returns a 401 challenge. A valid token and MCP POST exchange are required.
+2. Check [API readiness](https://twiggy-genie-blue.vercel.app/ready). Send `POST /api/eval/token` with the [documented profile](REQUIREMENTS.md#data-user-identity-and-evaluator-access) to that API host. Keep the returned bearer private.
+3. Use `https://twiggy-genie-blue.vercel.app/mcp` in an authenticated Streamable HTTP client. [Inspector instructions](README.md#reproduce-the-real-client-test) cover discovery and menu retrieval. Opening that address in a normal tab returns a 401 challenge. A valid token and MCP POST exchange are required.
 
 ## L–M. Remaining risks and personal checklist
 
 - [ ] Resolve the managed database lifetime before 21 January. Back up, migrate or extend it, test restoration and verify service through 31 January. The [Render free plan](https://render.com/docs/free) can sleep after 15 idle minutes. Cold starts and Groq limits can affect evaluation. No paid change was authorized or performed.
 - [ ] Recheck public URLs, genuine account login, a fresh token, tool discovery, actual orders, SSE and history before locking any links. Production checks covered reload and normal delivery. The deliberate restart test ran in Docker.
-- [ ] Review the original brief, rules and account eligibility personally. Git commits currently span one date, 22 December. Continue only genuine work on its actual dates. No backdating or artificial history. Solo participation and track selection require participant verification.
+- [ ] Review the original brief, rules and account eligibility personally. Git commits span 22 and 23 December. The portal checklist mentions five days. Continue only genuine work on its actual dates. No backdating or artificial history. Solo participation and track selection require participant verification.
 - [ ] Rehearse the [walkthrough](WALKTHROUGH_PREP.md) with camera and microphone. Confirm audio hardware separately. Review the [AI disclosure](AI_USAGE_LOG.md) and explain the decisions personally.
 - [ ] Check the signed-in deadline. The [public rules](https://acciojob.com/aiopen/rules) list 26 December 2026 at 11:59 PM IST. The [overview](https://acciojob.com/aiopen) and earlier participant view indicated 27 December. Plan for the earlier cutoff. Only the participant submits.
 

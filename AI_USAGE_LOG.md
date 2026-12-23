@@ -61,3 +61,7 @@
 - Codex diagnosed Groq planner failures, lost dessert constraints and redundant questions. It adjusted model settings and read-only routing, added regression coverage and tested the deployed changes. Hosted passes rose from 18 through 25 to 36 out of 40. Request spacing changed too. See [evaluation details](EVALUATION.md).
 - Codex implemented recent delivered-order preference weighting, owner isolation tests, a GitHub Actions workflow, private report exclusions and [walkthrough notes](WALKTHROUGH_PREP.md). A test initially counted two portions of the second dish when it had ordered one. The fixture expectation was corrected to ₹343 + ₹286. The full regression and security suites then passed.
 - Codex checked the deployed commit and bundle, reran the sample and reviewed redacted secret scans. The [delivery report](AUDIT.md) records limitations. No organizer grading, participant interview, paid plan change or submission was performed.
+
+## 22–23 December 2026 · Submission domain verification
+
+The participant asked Codex to fix both 404 responses on the single live URL. Codex added Vercel project rewrites, verified the actual nested API path and corrected an initial wildcard mismatch with a regex capture. It added repeatable packaging and hosted checks, ran Inspector checkout and SDK safety checks, and documented the interrupted Vercel task run separately from profile checks and local scoring. The participant retains control of the submission form. No links were locked and no submission was made.

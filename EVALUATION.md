@@ -20,6 +20,12 @@ The final public run from 22:02 to 22:07 IST passed **36/40**, with the same fou
 
 The hosted check observed API responses. Only the local run independently read database rows and internal tool logs. The two runs use different clocks and models. Neither measures hidden tasks, simultaneous users or a guaranteed score.
 
+## Submission domain check · 23 December 2026
+
+The fixed-clock local suite was rerun on the 40 original intents. It verified **36 passes, 4 blocked, 0 other failures**, no observed constraint violations, no unauthorized orders and five approved orders. There were 53 turns and 109 successful tool calls. Mean, p50 and p95 were 1,538.88, 1,290.97 and 2,934.32 ms. The model reported 18,284 input and 1,470 output tokens. Cost was unmetered.
+
+The earlier complete hosted score above used the Render API. The Vercel proxy rerun stopped after 14 recorded cases (12 passed, 5 and 6 blocked). No full Vercel task score is claimed. A separate check of token issuance, profile, MCP cart access and logout passed for 40/40 profiles through Vercel. The live Inspector checkout was verified during opening hours. [Deployment evidence](DEPLOYMENT.md#submission-domain) includes the independent closed-restaurant check.
+
 ## Results
 
 | Measure | Before fixes | After fixes |

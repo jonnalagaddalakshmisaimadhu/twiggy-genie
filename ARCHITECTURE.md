@@ -220,7 +220,7 @@ The [agent](backend/app/agent/routing.py) distinguishes strict spending caps fro
 flowchart LR
     Browser --> Frontend[Vercel static React build]
     Browser --> Proxy[Render HTTPS ingress]
-    Evaluator --> Proxy
+    Evaluator --> Routes[Vercel API and MCP rewrites] --> Proxy
     Proxy --> Backend[Render FastAPI and MCP]
     Backend --> PG[(Managed PostgreSQL)]
     Backend --> Provider[Groq tool calling]
@@ -228,4 +228,4 @@ flowchart LR
     Monitor[Readiness and uptime checks] --> Proxy
 ```
 
-The [hosting configuration](DEPLOYMENT.md) keeps streaming traffic on Render. The agent uses loopback for MCP. Local checks cover cross-origin access, streams and restart durability. [Hosted verification](DEPLOYMENT.md) covers SSE, Inspector, CORS and a full delivery. The free instance can sleep. Sustained throughput, quota and availability through the evaluation window remain open. Model calls and MCP traffic share one backend worker.
+The [hosting configuration](DEPLOYMENT.md#submission-domain) routes evaluator calls from the public app domain to Render. The browser continues streaming directly from Render. The agent uses loopback for MCP. Local checks cover cross-origin access, streams and restart durability. [Hosted verification](DEPLOYMENT.md) covers SSE, Inspector, CORS and a full delivery. The free instance can sleep. Sustained throughput, quota and availability through the evaluation window remain open. Model calls and MCP traffic share one backend worker.

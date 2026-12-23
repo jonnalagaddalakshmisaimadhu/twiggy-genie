@@ -2,9 +2,11 @@
 
 [GitHub repository](https://github.com/jonnalagaddalakshmisaimadhu/twiggy-genie) · [Project progress](PROGRESS.md) · [Vercel and Render setup](DEPLOYMENT.md) · [Development workflow](AGENTS.md)
 
-[Open Twiggy Genie](https://twiggy-genie-blue.vercel.app/) · [API readiness](https://twiggy-genie-api-sv1b.onrender.com/ready) · [Streamable HTTP MCP](https://twiggy-genie-api-sv1b.onrender.com/mcp)
+[Open Twiggy Genie](https://twiggy-genie-blue.vercel.app/) · [API readiness](https://twiggy-genie-blue.vercel.app/ready) · [Streamable HTTP MCP](https://twiggy-genie-blue.vercel.app/mcp)
 
 A simulated food-ordering application for India AI Open, AI Engineer Build. The responsive Genie web interface connects to the LangGraph agent, which uses the same authenticated Streamable HTTP MCP server as external clients. The browser and MCP share PostgreSQL, catalog search, checkout, tracking and safety checks. See the [local evaluation](EVALUATION.md) and [hosted checks](DEPLOYMENT.md). No real orders or payments are made. The free backend may take time to wake up. Use test data. Free-form chat messages go to Groq. The MCP endpoint requires a bearer token and a compatible client.
+
+**Automated evaluation** uses the same base URL as the app, `https://twiggy-genie-blue.vercel.app`. Send `POST /api/eval/token` with the [profile below](#try-the-api). The response is `{"token":"..."}`. Send that user's `Authorization: Bearer <token>` header on each Streamable HTTP request to `/mcp`. No redirects, signup or shared API key are required. A normal browser GET to the protected endpoint returns 401. Check [readiness](https://twiggy-genie-blue.vercel.app/ready) during cold starts.
 
 ## Demo and implementation status
 
@@ -78,9 +80,19 @@ See [implementation and safeguards](ARCHITECTURE.md#bonus-features) and [verific
 
 ## Try the API
 
-**Why does opening /mcp show invalid_token?** A browser address-bar request has no bearer. HTTP 401 is expected and waiting cannot authenticate it. Use [readiness](https://twiggy-genie-api-sv1b.onrender.com/ready) to check service availability. A temporary cold-start 503 can clear after startup. Then create an evaluator session and use a Streamable HTTP client. Keep secrets out of links and screenshots.
+For a live evaluation from any HTTP client, send the following request over HTTPS. Use the resulting token only in your MCP client's authorization header. The client should display the preview, obtain approval, call `approve_order` and complete any high-value challenge before `place_order`. See [approval and placement](#approval-and-placement).
 
-For the live service use `$api = "https://twiggy-genie-api-sv1b.onrender.com/api"` instead of the local assignment below. The request body is identical. The [Inspector example](#reproduce-the-real-client-test) derives the matching endpoint from that value.
+```http
+POST /api/eval/token HTTP/1.1
+Host: twiggy-genie-blue.vercel.app
+Content-Type: application/json
+
+{"diet":"veg","allergens":["peanuts"],"city":"Bengaluru","budget":500}
+```
+
+**Why does opening /mcp show invalid_token?** A browser address-bar request has no bearer. HTTP 401 is expected and waiting cannot authenticate it. Use [readiness](https://twiggy-genie-blue.vercel.app/ready) to check service availability. A temporary cold-start 503 can clear after startup. Then create an evaluator session and use a Streamable HTTP client. Keep secrets out of links and screenshots.
+
+For the live service use `$api = "https://twiggy-genie-blue.vercel.app/api"` instead of the local assignment below. The request body is identical. The [Inspector example](#reproduce-the-real-client-test) derives the matching endpoint from that value.
 
 Open [interactive API docs](http://127.0.0.1:8000/docs). [Readiness](http://127.0.0.1:8000/ready) checks the catalog counts. Each token request creates a separate user without registration. The exact success body is `{"token":"<bearer-token>"}`. Keep the token out of logs and shell history.
 
@@ -206,6 +218,8 @@ The [evaluation report](EVALUATION.md) covers the rubric, failures, fixes and li
 ```
 
 ## Verification
+
+To check the deployed submission domain after setup, run `python -m pytest -q --tb=short --show-capture=no tests/mcp/hosted.py`. This opt-in suite creates synthetic sessions on Vercel, checks MCP access for the 40 supplied profiles, exercises browser origin controls and streaming, then revokes its tokens. It does not grade ordering intents. See [public routing checks](DEPLOYMENT.md#submission-domain) for the separate Inspector checkout.
 
 For the browser suite use a running Docker test database, the official archive, installed Chrome, the project virtual environment and the configured language provider. The harness serves the built app on an ephemeral loopback port, migrates a fresh test schema, starts at 12:30 IST and advances simulated status every five seconds. Guest and account activity, including the scripted approvals, stays in this schema. It is dropped on completion.
 
