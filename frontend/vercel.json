@@ -5,6 +5,12 @@
   "buildCommand": "npm run build:vercel",
   "outputDirectory": "dist",
   "git": { "deploymentEnabled": false },
+  "rewrites": [
+    { "source": "/mcp", "destination": "https://twiggy-genie-api-sv1b.onrender.com/mcp" },
+    { "source": "/api/:path*", "destination": "https://twiggy-genie-api-sv1b.onrender.com/api/:path*" },
+    { "source": "/ready", "destination": "https://twiggy-genie-api-sv1b.onrender.com/ready" },
+    { "source": "/health", "destination": "https://twiggy-genie-api-sv1b.onrender.com/health" }
+  ],
   "headers": [
     {
       "source": "/(.*)",
