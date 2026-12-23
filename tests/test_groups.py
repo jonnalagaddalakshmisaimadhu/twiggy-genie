@@ -2,6 +2,9 @@ import asyncio
 
 import pytest
 
+from backend.app import auth
+from backend.app.services.cart import Cart
+
 
 @pytest.fixture
 async def group(client, identity):
@@ -59,6 +62,53 @@ async def test_scope_and_approval(group, client, identity):
     ).status_code == 200
     assert (await client.post("orders", headers=host, json=req)).status_code == 201
     assert (await client.get("orders", headers=guest)).json() == []
+
+
+@pytest.mark.parametrize("path", ["/api/live", "/api/cart", "/mcp"])
+async def test_guest_snapshot_does_not_block_group_approval(
+    path, group, client, http, monkeypatch, engine, clock
+):
+    host, guest, url, _ = group
+    assert (await client.put(url, headers=guest, json=line())).status_code == 200
+    assert (
+        await client.post(url + "/import", headers=host, json={"version": 3})
+    ).status_code == 200
+    quote = (await client.post("orders/preview", headers=host, json={})).json()
+    req = {"confirmation_id": quote["confirmation_id"]}
+
+    # A genuine profile write must still prevent approval.
+    async with engine.begin() as db:
+        await auth.authenticate(db, guest["Authorization"].split()[1], clock(), lock="write")
+        blocked = await client.post("orders/approve", headers=host, json=req)
+        assert blocked.json()["error"]["code"] == "GROUP_BUSY"
+
+    # Overlap the two requests inside the guest's snapshot transaction, without sleeps.
+    original = Cart.view
+    approvals = []
+
+    async def snapshot(cart):
+        approvals.append(await client.post("orders/approve", headers=host, json=req))
+        return await original(cart)
+
+    monkeypatch.setattr(Cart, "view", snapshot)
+    if path == "/mcp":
+        response = await http.post(
+            path,
+            headers=guest | {"Accept": "application/json, text/event-stream"},
+            json={
+                "jsonrpc": "2.0",
+                "id": 1,
+                "method": "tools/call",
+                "params": {"name": "view_cart", "arguments": {}},
+            },
+        )
+        assert response.status_code == 200 and "structuredContent" in response.text
+    else:
+        async with http.stream("GET", path, headers=guest, timeout=5) as response:
+            assert response.status_code == 200
+            assert await anext(response.aiter_bytes())
+    assert [result.status_code for result in approvals] == [200]
+    assert (await client.post("orders", headers=host, json=req)).status_code == 201
 
 
 async def test_group_concurrency_and_profile(group, client, profile):

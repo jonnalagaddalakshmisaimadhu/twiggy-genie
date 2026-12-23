@@ -59,7 +59,9 @@ sequenceDiagram
     M-->>C: Structured response
 ```
 
-The [ASGI endpoint](backend/app/mcp/server.py) authenticates each request before the SDK receives it and releases the connection before streaming. Each tool transaction resolves the bearer again and takes the same owner lock as REST for cart reads and mutations. The SDK's request context supplies identity per call. No session ID, metadata or tool argument can select a user. Stateless transport allows successive Inspector invocations to share a cart through PostgreSQL.
+The [ASGI endpoint](backend/app/mcp/server.py) authenticates each request before the SDK receives it and releases the connection before streaming. Each tool transaction resolves the bearer again. The SDK's request context supplies identity per call. No session ID, metadata or tool argument can select a user. Stateless transport allows successive Inspector invocations to share a cart through PostgreSQL.
+
+REST cart reads, live snapshots and MCP `view_cart` use PostgreSQL `FOR SHARE` on the owner row. A guest can view their cart while the host checks group preferences. Writes still use `FOR UPDATE`. Checkout rejects a locked participant with `GROUP_BUSY` and rejects a changed profile version with `GROUP_CHANGED`. The [concurrent request tests](tests/test_groups.py) overlap guest reads with host approval and check that an exclusive lock still blocks approval.
 
 The [tool registry](backend/app/mcp/tools.py) generates discovery schemas and selects handlers. Strict validation rejects unknown fields before dispatch. The server validates and serializes the service result before committing. Validation failure rolls the transaction back. The adapter logs tool name, error status and elapsed time without recording arguments or credentials. Keep client timeouts bounded and check stored results after an uncertain write. See the [client guide](README.md#connect-an-mcp-client).
 

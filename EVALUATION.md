@@ -26,6 +26,8 @@ The fixed-clock local suite was rerun on the 40 original intents. It verified **
 
 The earlier complete hosted score above used the Render API. The Vercel proxy rerun stopped after 14 recorded cases (12 passed, 5 and 6 blocked). No full Vercel task score is claimed. A separate check of token issuance, profile, MCP cart access and logout passed for 40/40 profiles through Vercel. The live Inspector checkout was verified during opening hours. [Deployment evidence](DEPLOYMENT.md#submission-domain) includes the independent closed-restaurant check.
 
+On 23 December before 10:00 IST, Vercel returned zero available restaurants for each sample profile. All 40 first-turn prompts produced a single clarifying question with no offered dishes, cart changes or orders. Cases 12–19 required a second attempt after connection timeouts. This checks behavior while closed and does not measure order completion.
+
 ## Results
 
 | Measure | Before fixes | After fixes |

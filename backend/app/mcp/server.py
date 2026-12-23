@@ -74,9 +74,10 @@ async def invoke(request: Request, name: str, arguments: dict) -> types.CallTool
     state = request.app.state
     async with state.engine.begin() as db:
         # Re-check revocation at the write boundary. The owner lock is also taken by REST.
-        user = await auth.authenticate(
-            db, bearer(request), state.clock(), lock=not tool.read_only or name == "view_cart"
-        )
+        lock = "write" if not tool.read_only else None
+        if name == "view_cart":
+            lock = "read"
+        user = await auth.authenticate(db, bearer(request), state.clock(), lock=lock)
         ctx = Cart(db, user, state.settings, state.clock())
         raw = await tool.execute(ctx, args)
         # Validate and serialize before commit. A response contract failure rolls back the write.

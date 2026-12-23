@@ -61,7 +61,9 @@ def token(credential: Annotated[HTTPAuthorizationCredentials | None, Depends(bea
 async def commerce(request: Request, db: Database, value: Annotated[str, Depends(token)]) -> Cart:
     state = request.app.state
     # A cart read spans multiple statements and must observe a single cart version.
-    lock = request.method != "GET" or request.url.path == "/api/cart"
+    lock = "write" if request.method != "GET" else None
+    if request.method == "GET" and request.url.path == "/api/cart":
+        lock = "read"
     user = await auth.authenticate(db, value, state.clock(), lock=lock)
     return Cart(db, user, state.settings, state.clock())
 
@@ -150,7 +152,7 @@ async def live(request: Request, value: Annotated[str, Depends(token)]):
             try:
                 async with state.engine.begin() as db:
                     now = state.clock()
-                    user = await auth.authenticate(db, value, now, lock=True)
+                    user = await auth.authenticate(db, value, now, lock="read")
                     cart = await Cart(db, user, state.settings, now).view()
                     recent = await orders.history(db, user["id"], now, 20, 0)
                     data = jsonable_encoder(

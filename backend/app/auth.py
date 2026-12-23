@@ -3,6 +3,7 @@
 import hashlib
 import secrets
 from datetime import datetime, timedelta
+from typing import Literal
 
 from anyio import to_thread
 from argon2 import PasswordHasher
@@ -90,15 +91,17 @@ async def issue(db: AsyncConnection, uid, now: datetime, minutes: int) -> dict:
     return {"token": token}
 
 
-async def authenticate(db: AsyncConnection, token: str, now: datetime, *, lock: bool = False):
+async def authenticate(
+    db: AsyncConnection, token: str, now: datetime, *, lock: Literal["read", "write"] | None = None
+):
     query = (
         select(users)
         .join(sessions)
         .where(sessions.c.digest == digest(token), sessions.c.expires_at > now)
     )
-    # Serialize account writes before reading the cart, approvals or profile.
+    # Snapshots share the participant lock with group checkout but still exclude writes.
     if lock:
-        query = query.with_for_update(of=users)
+        query = query.with_for_update(of=users, read=lock == "read")
     user = (await db.execute(query)).mappings().first()
     if not user:
         raise Problem("UNAUTHORIZED", "A valid bearer token is required.", 401)
