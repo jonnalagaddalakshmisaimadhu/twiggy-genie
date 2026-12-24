@@ -67,3 +67,7 @@
 The split-origin browser suite exposed an intermittent group checkout rejection. Codex reproduced it with overlapping requests, changed the lock for cart snapshots, and added regression tests for live updates, REST and MCP. Profile changes still prevent approval.
 
 The participant asked Codex to fix both 404 responses on the single live URL. Codex added Vercel project rewrites, verified the actual nested API path and corrected an initial wildcard mismatch with a regex capture. It added repeatable packaging and hosted checks, ran Inspector checkout and SDK safety checks, and documented the interrupted Vercel task run separately from profile checks and local scoring. The participant retains control of the submission form. No links were locked and no submission was made.
+
+## 24 December 2026 · Unavailable orders
+
+Codex checked the four blocked requests against the archive and implemented a read-only search for alternatives after explicit user input. It added tests for portion limits, existing carts, corrected restaurant IDs, allergens and new approvals. Both 40-case runs scored 36/40. The [four follow-up conversations](EVALUATION.md) use changed requests and are scored separately. The grader and source data were unchanged.

@@ -204,6 +204,18 @@ async def route(c, settings):
         text,
     ):
         return "clarify", None
+    # An explicit wider search is never an order, even after a failed "order" request.
+    alternatives = re.fullmatch(
+        rf"(?:show (?:me )?)?(?:alternatives|other options)(?: for ([-+]?\d+(?:\.\d+)?|{COUNT})(?: portions?)?)?",
+        text,
+    )
+    if alternatives and "alternative_quantity" in c.memory:
+        qty = c.memory["alternative_quantity"]
+        if token := alternatives[1]:
+            if token not in NUMBERS and (not token.isdecimal() or not 1 <= int(token) <= 100):
+                raise Problem("INVALID_QUANTITY", "Choose a whole quantity between 1 and 100.")
+            qty = number(token)
+        return "alternatives", Plan(action="search", quantity=qty)
     count = re.match(r"^(?:please )?(?:add|order|buy)\s+([-+]?\d+(?:\.\d+)?)\s+", text)
     if count and (not count[1].isdigit() or not 1 <= int(count[1]) <= 100):
         raise Problem("INVALID_QUANTITY", "Choose a whole quantity between 1 and 100.")

@@ -27,6 +27,7 @@ class Context:
 
 class State(TypedDict, total=False):
     action: str
+    alternatives: bool
     plan: Plan
     cart: dict
     selected: dict
@@ -42,6 +43,7 @@ async def interpret(state: State, runtime: Runtime[Context]):
     ctx = runtime.context
     c = ctx.chat
     route, plan = await routing.route(c, ctx.settings)
+    c.memory.pop("alternative_quantity", None)
     c.memory.pop("question", None)
     c.memory.pop("edit_question", None)
     c.memory.pop("order_question", None)
@@ -72,6 +74,10 @@ async def interpret(state: State, runtime: Runtime[Context]):
         c.memory["intent"] = "search"
     if not plan or plan.action == "clarify":
         return ask(c, "What dish or cuisine would you like?")
+    if route == "alternatives":
+        # Drop only the old cuisine. The profile, user limits and active cart still apply.
+        c.memory["filters"].pop("cuisine", None)
+        return {"action": "search", "plan": plan, "alternatives": True}
     catalog.constraints(c.memory, plan, ctx.text)
     return {"action": plan.action, "plan": plan}
 
@@ -132,6 +138,36 @@ def request_choice(c, choices, action, quantity=None, target=None):
     }
 
 
+def no_match(ctx, cart, quantity, alternatives):
+    c = ctx.chat
+    c.memory["choices"] = []
+    c.memory.pop("restaurant", None)
+    c.memory["alternative_quantity"] = quantity
+    place = f"in {c.profile['city']}"
+    branch = routing.requested_restaurant(ctx.text)
+    if branch:
+        place = f"at that exact restaurant {place}"
+    portions = "portion" if quantity == 1 else "portions"
+    reply = f"I found no eligible match {place} for {quantity} {portions}."
+    cap, available = catalog.portion_budget(
+        c.memory["filters"], cart, quantity, ctx.settings.delivery_fee_paise
+    )
+    if cap is not None:
+        amount = f"{max(0, available) / 100:.2f}".rstrip("0").rstrip(".")
+        reply += f" Your ₹{int(cap)} budget leaves up to ₹{amount} per portion."
+    if alternatives:
+        if quantity > 1:
+            return ask(
+                c, reply + " What smaller quantity should I check? Try “show alternatives for 1”."
+            )
+        return ask(c, reply + " What other dish or meal would you like to try?")
+    question = (
+        "Which restaurant name or ID should I check?" if branch else "What else should I try?"
+    )
+    hint = "Say “show alternatives” to search across cuisines."
+    return ask(c, f"{reply} {question} {hint}")
+
+
 async def discover(state: State, runtime: Runtime[Context]):
     ctx = runtime.context
     c = ctx.chat
@@ -180,21 +216,7 @@ async def discover(state: State, runtime: Runtime[Context]):
         preferences=c.preferences if action in ("search", "menu") else None,
     )
     if not choices:
-        memory["choices"] = []
-        if routing.requested_restaurant(ctx.text):
-            return ask(
-                c,
-                "I couldn't find an eligible match at that exact restaurant. Could you check the branch name or share its restaurant ID?",
-            )
-        caps = [v for v in (cart.get("budget"), memory["filters"].get("budget")) if v is not None]
-        if caps:
-            return ask(
-                c,
-                f"I found no eligible match for {quantity} within your ₹{min(caps):g} budget and other limits. Would you like a different dish?",
-            )
-        return ask(
-            c, "I found no eligible match within your limits. Would you like a different dish?"
-        )
+        return no_match(ctx, cart, quantity, state.get("alternatives", False))
     if action in ("search", "menu"):
         memory["choices"] = choices[:3]
         memory["restaurant"] = choices[0]["restaurant_id"]

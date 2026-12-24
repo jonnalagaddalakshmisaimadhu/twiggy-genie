@@ -166,6 +166,16 @@ def choice(memory, ref):
     return matches[0] if len(matches) == 1 else None
 
 
+def portion_budget(filters, cart, quantity, fee):
+    """Return the effective rupee cap and remaining paise per additional portion."""
+    caps = [v for v in (filters.get("budget"), cart.get("budget")) if v is not None]
+    if not caps:
+        return None, None
+    cap = min(caps)
+    subtotal = sum(d["price_paise"] * d["quantity"] for d in cart["items"])
+    return cap, (round(cap * 100) - subtotal - fee) // quantity
+
+
 async def discover(client, memory, plan, text, cart, quantity, fee, preferences=None):
     filters = memory["filters"]
     current = choice(memory, plan.query) if plan.action in ("add", "order") else None
@@ -199,10 +209,8 @@ async def discover(client, memory, plan, text, cart, quantity, fee, preferences=
             if r["is_open"] and (not branch or clean(r["name"]) == branch)
             for d in r["matching_dishes"]
         ]
-    remaining = [x for x in (filters.get("budget"), cart.get("budget")) if x is not None]
-    maximum = min(remaining) * 100 if remaining else None
+    _, maximum = portion_budget(filters, cart, quantity, fee)
     eta = min(filters.get("max_eta", 1440), cart.get("max_eta") or 1440)
-    subtotal = sum(d["price_paise"] * d["quantity"] for d in cart["items"])
     eligible = [
         d
         for d in items
@@ -210,7 +218,7 @@ async def discover(client, memory, plan, text, cart, quantity, fee, preferences=
         and (not cart["items"] or cart["restaurant_id"] == d["restaurant_id"])
         and filters.get("min_spice", 0) <= d["spice_level"] <= filters.get("max_spice", 5)
         and d["eta_minutes"] <= eta
-        and (maximum is None or subtotal + round(d["price"] * 100) * quantity + fee <= maximum)
+        and (maximum is None or round(d["price"] * 100) <= maximum)
     ]
     return sorted(eligible, key=lambda item: rank(item, preferences))
 

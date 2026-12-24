@@ -2,6 +2,31 @@
 
 Both runs used all 40 supplied v1 intents, original profiles and unchanged expectations. The strict local score increased from **33/40 (82.5%) to 36/40 (90%)**. The 95% development target remains unmet. Four cases could not demonstrate a required behavior under the supplied constraints. They count in the denominator and receive no credit. The organizer supplies expectations but no grading program in the ZIP. These figures are local measurements on the official sample. The 15 hidden tests and public endpoint were outside this run.
 
+## Recovery after an unavailable request · 24 December 2026
+
+Two local runs used the same archive, profiles, grader, 12:30 IST clock, Qwen 2.5 3B and separate PostgreSQL schemas. All 40 case statuses and first-turn choice IDs matched across runs. The four unavailable requests still count against the score.
+
+| Measurement | Before | After |
+| --- | ---: | ---: |
+| Passed / blocked / failed | 36 / 4 / 0 | 36 / 4 / 0 |
+| Observed violations / unauthorized orders | 0 / 0 | 0 / 0 |
+| Verified orders / MCP calls | 5 / 109 | 5 / 109 |
+| Calls per case / tool errors | 2.725 / 0 | 2.725 / 0 |
+| Mean / p95 latency in ms | 1,459.27 / 3,049.13 | 1,145.66 / 2,496.31 |
+| Model input / output tokens | 18,284 / 1,470 | 18,284 / 1,479 |
+
+Cost was unmetered. Concurrent test load and warm-up varied, so timing differences do not establish a speedup.
+
+Verification passed 202 regression tests, 129 defensive checks and 12 local model controls. These suites overlap. All 11 browser scenarios passed on both combined and split origins. The production frontend build also passed. These checks ran locally.
+
+| Case | Constraint verified against the archive | Additional user decision tested separately |
+| --- | --- | --- |
+| 5 | Pune has no paneer biryani. Ten servings at ₹400 permit ₹40 each, below the cheapest listed vegetarian dish at ₹92. | The same quantity still produced no options. The user explicitly reduced the request to two portions before selecting an alternative. |
+| 6 | Spice House 7 is absent. R007 is Dosa Junction 7. A shared number cannot identify a branch. | The user requested other options in Bengaluru. The peanut exclusion stayed active. |
+| 15 and 29 | Delhi and Pune have no chicken biryani. | The user requested alternatives in the same city and retained two servings. |
+
+All four [additional conversations](tests/agent/live_alternatives.py) passed with the real local model and MCP. Each test checked an empty cart before selection, verified the chosen item and quantity in the preview and used an explicit approval for simulated placement. Run `python -m pytest -q tests/agent/live_alternatives.py` separately from `python -m evals.runner`. These changed requests do not establish success on the original prompts. The high-value and injected-menu controls below exercise those behaviors independently.
+
 ## Post-change verification · 22 December 2026
 
 After adding bonus features the same 40-case [third run](evals/results/bonuses.csv) retained 36 passes, four blocked cases (5, 6, 15 and 29) and zero failures, observed violations or unauthorized orders. Five verified orders, 109 MCP calls, 34 model turns, 1,165.02 ms average per case and 2,244.60 ms p95 were recorded. See [traces](evals/results/bonuses.json), [summary](evals/results/bonuses.summary.json) and [123/123 defensive checks](evals/results/bonuses-security.json). Machine load differed between runs. The timings do not establish a speed improvement. The tables below describe the first two runs.

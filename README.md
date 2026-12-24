@@ -194,6 +194,7 @@ $thread = $first.thread_id
 
 After reviewing the options, try `Send-GenieTurn "Add the first one" $thread`. Continue with `"Make it two"`, `"Show my cart"` and `"Order this"`. The ₹500 example budget can block a second serving. Inspect the response at each step. A preview displays the current quote and ends the turn without placing anything.
 
+- **No matching dish** — Genie explains the city, quantity and any remaining per-portion budget. Reply `show alternatives` to look across cuisines with the same quantity and safety constraints, or `show alternatives for 2` to explicitly change the count. This only searches. Select an option and review its preview before approving an order.
 - **Approval** requires the same authenticated session and thread. A standalone `yes` to the current preview submits the first approval. Above ₹2,000 wait for a new prompt and use `confirm high value` for the separate second decision. `no` declines. An intervening message consumes the previous opportunity to approve. A new login requires a fresh preview.
 - **Button clients** should send `{"thread_id":"…","approval_id":"…","decision":"approve"}` or `"decline"` to `POST /api/chat` only after the corresponding click. Read `approval.id` from the current reply. The second prompt has a new ID. Never generate these requests from model output. Raw MCP confirmation IDs and challenges stay on the server.
 - **Tracking** uses `"Where is my order?"` and `"Cancel my order"` in the same thread. Only owned orders can be read or cancelled. For an uncertain write, check the cart and order history before trying again.
@@ -201,6 +202,8 @@ After reviewing the options, try `Send-GenieTurn "Add the first one" $thread`. C
 - **Streaming** uses authenticated `POST /api/chat/stream` with the same body. It emits `thread`, `tool_start`, `tool_result` or `tool_error`, verified `text` lines and `done`. A terminal `error` indicates an interrupted save. Reconnect by fetching history. A simultaneous turn in the same thread gets HTTP 409.
 
 ## Evaluation results
+
+**24 December 2026 · Local rerun.** Before and after the change, **36/40** original tasks passed and the same four were blocked. The rerun recorded five approved simulated orders, zero observed violations, zero unauthorized orders, 2.725 calls per case and 1,145.66 ms mean latency. Local cost was unmetered. In [four separate follow-up tests](tests/agent/live_alternatives.py), the simulated user requested alternatives and explicitly approved a new selection. All four passed. [Results and limits](EVALUATION.md) explain why they receive no extra sample credit.
 
 **Phase 9 on 22 December** repeated all 40 inputs with a fresh database schema. Five approved orders, 109 successful calls and zero observed violations or unauthorized orders were recorded. The mean was 1,057.85 ms and p95 was 2,104.99 ms. The [latest audit](AUDIT.md) separates the hosted checks from the database-backed tests. The following baseline figures document the original repair.
 
@@ -214,6 +217,7 @@ The [evaluation report](EVALUATION.md) covers the rubric, failures, fixes and li
 & $py -m evals.runner
 & $py -m evals.security
 & $py -m evals.security --live-controls
+& $py -m pytest -q tests/agent/live_alternatives.py
 & $py -m pytest -q tests/test_evaluation.py
 ```
 
