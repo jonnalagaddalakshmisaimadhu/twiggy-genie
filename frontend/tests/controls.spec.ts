@@ -20,15 +20,32 @@ test("layout and responsive navigation", async ({ page: p }) => {
     [1440, 900],
     [1280, 720],
     [1024, 768],
+    [768, 1024],
     [390, 844],
     [360, 740],
+    [320, 640],
   ]) {
     await p.setViewportSize({ width, height });
     await p.waitForTimeout(180);
-    await p.screenshot({ path: "test-results/home" + width + ".png" });
+    if (![768, 320].includes(width))
+      await p.screenshot({ path: "test-results/home" + width + ".png" });
     expect(
       await p.evaluate(() => document.documentElement.scrollWidth),
     ).toBeLessThanOrEqual(width);
+    if (width === 1024 || width === 768) {
+      expect(
+        await p
+          .locator(".new")
+          .evaluate((el) => el.getBoundingClientRect().height),
+      ).toBeLessThanOrEqual(56);
+    }
+    if (width === 320) {
+      expect(
+        await p
+          .locator(".prompts")
+          .evaluate((el) => el.scrollWidth - el.clientWidth),
+      ).toBeLessThanOrEqual(1);
+    }
   }
   await button(p, "Open navigation").click();
   await p.keyboard.press("Escape");
@@ -66,6 +83,11 @@ test("desktop browse, favorites and edit controls", async ({ page: p }) => {
   await expect(modal(p)).toContainText("No saved matches");
   await close(p);
   await click(p, "Browse restaurants");
+  await expect(
+    modal(p).getByRole("textbox", {
+      name: "Search restaurants, cuisines or dishes",
+    }),
+  ).toBeVisible();
   await modal(p).locator("input").fill("Chaat Hub 1");
   await modal(p).locator(".row").first().click();
   await click(p, "All restaurants");

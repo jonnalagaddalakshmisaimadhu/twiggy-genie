@@ -50,12 +50,16 @@ export function Rating({ n }: { n: number }) {
     </span>
   );
 }
-function Save({ d, a }: { d: Dish; a: FoodActions }) {
+function Save({ d, a, inline }: { d: Dish; a: FoodActions; inline?: boolean }) {
   const selected = a.saved.includes(d.id);
   return (
     <button
       aria-label={(selected ? "Unsave " : "Save ") + d.name}
-      className={"circle heart " + (selected ? "selected" : "")}
+      className={
+        "circle heart " +
+        (selected ? "selected " : "") +
+        (inline ? "inline-save" : "")
+      }
       onClick={() => a.save(d)}
       aria-pressed={selected}
     >
@@ -124,7 +128,10 @@ export function Details({ d, a }: { d: Dish; a: FoodActions }) {
           <Diet dish={d} />
           {d.name}
         </h2>
-        <h2>{money(d.price)}</h2>
+        <div className="between">
+          <h2>{money(d.price)}</h2>
+          {art(d.name) < 0 && <Save d={d} a={a} inline />}
+        </div>
       </div>
       <div className="attrs">
         <Rating n={d.rating} />
@@ -189,7 +196,7 @@ export function Browse({
     <div className="stack">
       {menu && (
         <>
-          <button className="link" onClick={back}>
+          <button className="link back" onClick={back}>
             <ArrowLeft size={15} />
             All restaurants
           </button>
@@ -202,8 +209,11 @@ export function Browse({
         </>
       )}
       <label className="field search">
-        <Search size={18} />
+        <Search size={18} aria-hidden="true" />
         <input
+          aria-label={
+            items ? "Search dishes" : "Search restaurants, cuisines or dishes"
+          }
           placeholder={
             items ? "Search dishes" : "Search restaurants, cuisines or dishes"
           }

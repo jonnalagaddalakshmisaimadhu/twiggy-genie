@@ -252,7 +252,7 @@ export function Totals({ cart: c }: { cart: Cart }) {
           <Clock3 size={15} />
           Estimated arrival
         </span>
-        {c.eta_minutes} min
+        {c.eta_minutes !== null ? c.eta_minutes + " min" : "—"}
       </div>
       <div className="total">
         Total<b>{money(c.total)}</b>
@@ -435,7 +435,7 @@ export function Tracking({
           Couldn’t load order details. Reopen this order to retry.
         </p>
       ) : !detail ? (
-        <p>Loading timeline…</p>
+        <p role="status">Loading timeline…</p>
       ) : (
         <>
           <ol className="timeline">
@@ -451,8 +451,12 @@ export function Tracking({
             ).map((s) => {
               const at = detail.events!.find((e) => e.status === s)?.at;
               return (
-                <li key={s} className={at ? "reached" : ""}>
-                  <span>{at ? <Check /> : null}</span>
+                <li
+                  key={s}
+                  className={at ? "reached" : ""}
+                  aria-current={s === order.status ? "step" : undefined}
+                >
+                  <span>{at ? <Check aria-hidden="true" /> : null}</span>
                   {human(s)}
                   {at && <small>{date(at)}</small>}
                 </li>
@@ -481,17 +485,24 @@ export function Tracking({
 export function City({
   select,
   city,
+  working,
 }: {
   select: (c: string) => void;
   city: string;
+  working?: boolean;
 }) {
   return (
     <div className="stack">
       {cities.map((c) => (
-        <button className="row" key={c} onClick={() => select(c)}>
+        <button
+          className="row"
+          key={c}
+          disabled={working}
+          onClick={() => select(c)}
+        >
           <MapPin />
           <b className="grow">{c}</b>
-          {c === city && <Check />}
+          {c === city && <Check aria-hidden="true" />}
         </button>
       ))}
     </div>

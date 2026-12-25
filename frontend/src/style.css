@@ -83,7 +83,9 @@ svg {
   vertical-align: middle;
 }
 button:focus-visible,
-summary:focus-visible {
+summary:focus-visible,
+input[type="checkbox"]:focus-visible,
+a:focus-visible {
   outline: 3px solid #9878fa;
   outline-offset: 2px;
 }
@@ -306,6 +308,7 @@ nav,
   margin: 14px 0 22px;
   padding: 12px 15px;
   gap: 10px;
+  white-space: nowrap;
 }
 .new svg {
   width: 20px;
@@ -316,9 +319,12 @@ kbd {
   border: 1px solid #ffffff47;
   border-radius: 5px;
   padding: 2px 5px;
-  font: 500 11px/1.35 inherit;
   font-family: inherit;
   font-size: 10px;
+  font-weight: 500;
+  line-height: 1.35;
+  white-space: nowrap;
+  flex-shrink: 0;
   color: white;
   background: #ffffff14;
 }
@@ -360,7 +366,7 @@ nav svg,
 }
 .recent h4 {
   font-size: 11px;
-  color: #808096;
+  color: #66657c;
   font-weight: 700;
   letter-spacing: 1.2px;
   text-transform: uppercase;
@@ -369,7 +375,7 @@ nav svg,
 .recent p {
   font-size: 12px;
   padding: 2px 11px;
-  color: #85849a;
+  color: #66657c;
   max-width: 195px;
 }
 .recent button {
@@ -420,6 +426,7 @@ nav svg,
 .location {
   font-size: 13px;
   gap: 6px;
+  white-space: nowrap;
 }
 .location svg:first-child {
   color: var(--violet);
@@ -490,6 +497,7 @@ footer {
   font-size: clamp(13px, 1.02vw, 16px);
   font-weight: 470;
   letter-spacing: -0.1px;
+  text-wrap: balance;
 }
 .prompts {
   justify-content: center;
@@ -533,6 +541,12 @@ footer {
 }
 .picks > small {
   margin-top: 9px;
+}
+.picks > .center {
+  display: flex;
+  gap: 10px;
+  min-height: 150px;
+  color: var(--muted);
 }
 .cards {
   display: grid;
@@ -705,9 +719,10 @@ footer {
 }
 footer > small {
   font-size: 11px;
-  color: #807e90;
+  color: #68677d;
   text-align: center;
   margin-top: 12px;
+  text-wrap: balance;
 }
 .composer {
   padding: 11px 12px 11px 15px;
@@ -720,8 +735,8 @@ footer > small {
   gap: 9px;
 }
 .composer:focus-within {
-  border-color: #b69dee;
-  box-shadow: 0 0 0 4px #7643d710;
+  border-color: var(--violet);
+  box-shadow: 0 0 0 3px #7742dc24;
 }
 .composer textarea {
   flex: 1;
@@ -735,10 +750,10 @@ footer > small {
   line-height: 1.5;
 }
 .composer textarea::placeholder {
-  color: #898798;
+  color: #6c6a80;
 }
 .composer .icon {
-  color: #77748a;
+  color: #605f71;
 }
 .send {
   width: 42px;
@@ -747,6 +762,13 @@ footer > small {
 }
 .send:disabled {
   opacity: 1;
+  background: #dfd8f3;
+  color: #5b5375;
+  box-shadow: none;
+}
+.send:disabled:hover {
+  filter: none;
+  color: #5b5375;
 }
 .send svg {
   stroke-width: 2.3;

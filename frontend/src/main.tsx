@@ -127,6 +127,7 @@ function App() {
   const offset = useRef(0);
   const controller = useRef<AbortController | null>(null),
     scroll = useRef<HTMLDivElement>(null),
+    prepend = useRef<{ height: number; top: number } | null>(null),
     lock = useRef(false);
   const catalog = dishList(rows);
   const name = (id: string | null) => rows.find((r) => r.id === id)?.name;
@@ -184,6 +185,11 @@ function App() {
       turn: m.turn,
       tools: m.metadata.trace || m.tools,
     }));
+    if (before && scroll.current)
+      prepend.current = {
+        height: scroll.current.scrollHeight,
+        top: scroll.current.scrollTop,
+      };
     setThread(id);
     A((old) => (before ? [...restored, ...old] : restored));
     close();
@@ -286,7 +292,14 @@ function App() {
   }, [profile, indiaHour]);
   useEffect(() => {
     const el = scroll.current;
-    if (el) el.scrollTop = messages.length ? el.scrollHeight : 0;
+    if (!el) return;
+    if (prepend.current) {
+      const { height, top } = prepend.current;
+      prepend.current = null;
+      el.scrollTop = top + (el.scrollHeight - height);
+    } else {
+      el.scrollTop = messages.length ? el.scrollHeight : 0;
+    }
   }, [messages]);
   async function send(text: string, decision?: boolean) {
     if (busy || lock.current || (!approval && decision !== undefined)) return;
@@ -338,10 +351,14 @@ function App() {
         body,
       );
       if (pending.pending) throw Error("Reply interrupted");
-    } catch {
+    } catch (e) {
+      const detail =
+        !abort.signal.aborted && e instanceof Error && e.message
+          ? ` (${e.message})`
+          : "";
       pending = {
         kind: "error",
-        reply: "Response stopped. Check your cart and orders before retrying.",
+        reply: `Response stopped${detail}. Check your cart and orders before retrying.`,
         tools: pending.tools?.filter((t) => t.elapsed_ms !== undefined),
       };
       display();
@@ -428,11 +445,14 @@ function App() {
     work(async () => {
       if (panel === "Profile" || panel === "Delivery city") {
         const updated = await api<Profile>("/profile", "PUT", data);
-        P(updated);
-        R([]);
-        C(await api<Cart>("/cart"));
-        start();
-        if (store.getItem("joining")) open("Group order");
+        try {
+          C(await api<Cart>("/cart"));
+        } finally {
+          P(updated);
+          R([]);
+          start();
+          if (store.getItem("joining")) open("Group order");
+        }
       } else {
         const auth = await api<{ token: string }>(
           panel === "Log in" ? "/auth/login" : "/auth/signup",
@@ -465,7 +485,10 @@ function App() {
             </button>
           </>
         ) : (
-          <LoaderCircle className="spin" />
+          <div role="status" className="stack center">
+            <LoaderCircle className="spin" aria-hidden="true" />
+            <small>Loading Twiggy Genie…</small>
+          </div>
         )}
       </div>
     );
@@ -487,14 +510,15 @@ function App() {
         <Plus />
         New chat<kbd>Ctrl K</kbd>
       </button>
-      <nav>
+      <nav aria-label="Primary">
         <button onClick={browse}>
           <Compass />
           Explore restaurants
         </button>
         <button onClick={ordersPage}>
           <ReceiptText />
-          My orders{orders.some(active) && <i className="dot" />}
+          My orders
+          {orders.some(active) && <i className="dot" aria-hidden="true" />}
         </button>
         <button onClick={() => open("Saved dishes")}>
           <Heart />
@@ -512,6 +536,7 @@ function App() {
             <button
               key={t.thread_id}
               className={thread === t.thread_id ? "chosen" : ""}
+              aria-current={thread === t.thread_id ? "true" : undefined}
               disabled={busy || working}
               onClick={() => work(() => load(t.thread_id))}
             >
@@ -584,6 +609,7 @@ function App() {
           <button
             className="icon desktop"
             aria-label="Toggle sidebar"
+            aria-expanded={!collapsed}
             onClick={() => collapse(!collapsed)}
           >
             <PanelLeft />
@@ -602,13 +628,19 @@ function App() {
           </button>
           <div className="grow" />
           {orders.some(active) ? (
-            <button className="live" onClick={() => view(orders.find(active)!)}>
-              <i className="dot" />
+            <button
+              className="live"
+              title={
+                online ? "Live updates connected" : "Reconnecting live updates…"
+              }
+              onClick={() => view(orders.find(active)!)}
+            >
+              <i className={online ? "dot" : "dot off"} aria-hidden="true" />
               Track order
             </button>
           ) : (
             <span className="live">
-              <i className={online ? "dot" : "dot off"} />
+              <i className={online ? "dot" : "dot off"} aria-hidden="true" />
               {online ? "Genie online" : "Connecting…"}
             </span>
           )}
@@ -638,6 +670,7 @@ function App() {
               {messages[0].turn! > 1 && (
                 <button
                   className="link center"
+                  disabled={busy || working}
                   onClick={() => work(() => load(thread, messages[0].turn))}
                 >
                   Load earlier messages
@@ -707,6 +740,7 @@ function App() {
               </p>
               <City
                 city={profile.city}
+                working={working}
                 select={(city) => {
                   if (city === profile.city) return close();
                   const { email, ...data } = profile;
@@ -754,6 +788,7 @@ function App() {
               {profile.email ? (
                 <button
                   className="outline"
+                  disabled={working}
                   onClick={() =>
                     work(async () => {
                       await api("/auth/logout", "POST");
@@ -828,6 +863,7 @@ function App() {
               {orders.length === 20 && !end && (
                 <button
                   className="link"
+                  disabled={busy || working}
                   onClick={() =>
                     work(async () => {
                       const page = await api<Order[]>(
@@ -862,6 +898,7 @@ function App() {
                 </button>
                 <button
                   className="primary danger"
+                  disabled={working}
                   onClick={() =>
                     work(async () => {
                       const updated = await api<Order>(

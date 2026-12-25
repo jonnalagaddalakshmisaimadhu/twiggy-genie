@@ -127,6 +127,7 @@ summary {
   height: 22px;
   display: grid;
   place-items: center;
+  flex-shrink: 0;
 }
 .timeline .reached {
   font-weight: 670;
@@ -169,12 +170,15 @@ dialog header {
 }
 dialog header h2 {
   font-size: 21px;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 dialog section > p {
   margin-bottom: 14px;
 }
 .back {
   margin-bottom: 12px;
+  align-self: flex-start;
 }
 dialog .cartpanel {
   height: auto;
@@ -196,6 +200,9 @@ dialog .emptycart {
   justify-content: flex-start;
   min-width: 0;
 }
+.foodrow {
+  flex: 1;
+}
 .row {
   padding-bottom: 13px;
   border-bottom: 1px solid var(--line);
@@ -216,6 +223,7 @@ dialog .emptycart {
   border-radius: 11px;
   overflow: hidden;
   flex-shrink: 0;
+  background: var(--soft);
 }
 .attrs span {
   display: flex;
@@ -259,8 +267,24 @@ dialog .emptycart {
   margin: 6px 0;
   font-size: 13px;
 }
+.detail .between {
+  align-items: flex-start;
+}
 .detail .between h2:first-child {
   font-size: 20px;
+  min-width: 0;
+}
+.detail .between h2:last-child,
+.line .between b:last-child {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.line .between {
+  align-items: flex-start;
+}
+.inline-save {
+  position: static;
+  border: 1px solid var(--line);
 }
 label,
 legend {
@@ -310,6 +334,10 @@ fieldset {
   background: var(--soft);
   color: var(--violet);
 }
+.choices label:focus-within {
+  border-color: var(--violet);
+  background: #faf8ff;
+}
 .fields {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -330,6 +358,13 @@ fieldset {
 }
 .danger {
   color: #b52e26;
+}
+.outline.danger {
+  border-color: #e8beb8;
+}
+.outline.danger:hover {
+  background: #fff2ec;
+  color: #9c2519;
 }
 .primary.danger {
   background: #bb3328;
@@ -359,7 +394,8 @@ main > .alert {
 .mobilemenu {
   height: 74dvh;
 }
-.mobilemenu .brand {
+.mobilemenu .brand,
+.mobilemenu kbd {
   display: none;
 }
 .spin {
@@ -380,6 +416,9 @@ main > .alert {
   }
   .sidebar {
     padding-inline: 12px;
+  }
+  .new kbd {
+    display: none;
   }
   nav button {
     gap: 10px;
@@ -426,13 +465,20 @@ main > .alert {
   }
   .carttoggle span {
     position: absolute;
-    top: -2px;
-    right: -3px;
+    top: -3px;
+    right: -4px;
     background: var(--violet);
     color: white;
     border-radius: 50%;
-    padding: 0 5px;
-    font-size: 11px;
+    min-width: 18px;
+    height: 18px;
+    display: grid;
+    place-items: center;
+    padding: 0 4px;
+    border: 2px solid #fff;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
   }
   .bar {
     padding-right: 18px;
@@ -579,6 +625,11 @@ main > .alert {
     padding-inline: 9px;
     font-size: 13px;
   }
+  .dish .plus,
+  .heart {
+    min-width: 34px;
+    height: 34px;
+  }
   .buttons {
     flex-wrap: wrap;
   }
@@ -720,11 +771,6 @@ main > .alert {
   .intro em {
     margin-left: 2px;
   }
-  .dish .plus,
-  .heart {
-    min-width: 34px;
-    height: 34px;
-  }
   .composer textarea::placeholder {
     font-size: 13px;
   }
@@ -732,17 +778,62 @@ main > .alert {
     font-size: 9.5px;
   }
 }
+@media (max-width: 360px) {
+  .prompts {
+    padding-inline: 12px;
+    gap: 4px;
+  }
+  .prompts button {
+    padding: 9px 4px;
+    font-size: 10px;
+  }
+  .composer .icon {
+    width: 32px;
+    height: 32px;
+  }
+  .composer textarea::placeholder {
+    font-size: 12px;
+  }
+}
+@media (max-width: 340px) {
+  .prompts {
+    flex-wrap: wrap;
+    justify-content: center;
+    overflow-x: visible;
+    margin-inline: 0;
+    padding-inline: 0;
+    gap: 5px;
+  }
+  .prompts button {
+    flex: 0 0 auto;
+    padding: 7px 10px;
+  }
+}
 .voicebar {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   background: #f5f1ff;
   border-radius: 14px;
-  padding: 10px 14px;
+  padding: 9px 12px;
   font-size: 12px;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
   color: #51446e;
   flex-wrap: wrap;
+}
+.voicebar.error {
+  background: #fff2ec;
+  color: #9c2519;
+}
+.voicebar .dismiss {
+  margin-left: auto;
+  width: 24px;
+  height: 24px;
+  color: inherit;
+}
+.group > small:first-of-type svg {
+  vertical-align: -2px;
+  margin-right: 4px;
 }
 .group .row small {
   display: block;

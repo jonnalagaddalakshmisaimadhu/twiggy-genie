@@ -98,7 +98,21 @@ test("speech adapter handles denial, stop, editable drafts and no automatic appr
   await begin();
   await p.evaluate(() => (window as any).rec.onerror({ error: "not-allowed" }));
   await expect(p.getByRole("status")).toContainText("denied");
+  await button(p, "Dismiss voice notice").click();
+  await expect(p.getByRole("status")).toHaveCount(0);
   await begin();
+  await p.evaluate(() =>
+    (window as any).rec.onerror({ error: "audio-capture" }),
+  );
+  await expect(p.getByRole("status")).toContainText("No microphone found");
+  await begin();
+  await p.evaluate(() => (window as any).rec.onerror({ error: "network" }));
+  await expect(p.getByRole("status")).toContainText("unreachable");
+  await begin();
+  await expect(button(p, "Stop listening")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
   await button(p, "Stop listening").click();
   await speech("Order D0001");
   await expect(p.getByLabel("Message Genie")).toHaveValue("");

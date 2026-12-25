@@ -23,21 +23,21 @@ function ToolTrace({ tools, expand }: { tools: Trace[]; expand: boolean }) {
   return (
     <details className="trace" open={expand || tools.some((t) => !!t.error)}>
       <summary>
-        <Terminal size={16} />
+        <Terminal size={16} aria-hidden="true" />
         {tools.length} tool {tools.length === 1 ? "call" : "calls"} ·{" "}
         {tools.some((t) => t.elapsed_ms === undefined)
           ? "Running"
           : tools.reduce((s, t) => s + (t.elapsed_ms || 0), 0) + " ms"}
-        <ChevronDown size={15} />
+        <ChevronDown size={15} aria-hidden="true" />
       </summary>
       {tools.map((t, i) => (
         <div className="call" key={i}>
           {t.error ? (
-            <CircleAlert color="#be4626" />
+            <CircleAlert color="#be4626" aria-hidden="true" />
           ) : t.elapsed_ms === undefined ? (
-            <LoaderCircle className="spin" />
+            <LoaderCircle className="spin" aria-hidden="true" />
           ) : (
-            <Check color="#128351" />
+            <Check color="#128351" aria-hidden="true" />
           )}
           <div>
             <code>{t.name}</code>
@@ -84,7 +84,10 @@ export function Message({
     <article className="answer">
       <div className="byline">
         <img alt="" src="/genie.webp" />
-        Genie{m.pending && <LoaderCircle className="spin" size={15} />}
+        Genie
+        {m.pending && (
+          <LoaderCircle className="spin" size={15} aria-hidden="true" />
+        )}
         {!m.pending && m.reply && <ReadAloud text={m.reply} />}
       </div>
       {!!m.tools?.length && <ToolTrace tools={m.tools} expand={expand} />}
@@ -143,9 +146,9 @@ export function Message({
         </div>
       ) : order ? (
         <OrderCard o={order} name={name} show={() => track(order)} />
-      ) : (
+      ) : m.reply ? (
         <p className={m.kind === "error" ? "warning" : ""}>{m.reply}</p>
-      )}
+      ) : null}
     </article>
   );
 }
@@ -215,8 +218,8 @@ export function Welcome({
           )}
         </div>
         {loading ? (
-          <div className="center">
-            <LoaderCircle className="spin" /> Loading dishes…
+          <div role="status" className="center">
+            <LoaderCircle className="spin" aria-hidden="true" /> Loading dishes…
           </div>
         ) : dishes.length ? (
           <>
@@ -304,6 +307,7 @@ export function Composer({
           className="icon"
           disabled={busy && !mic.listening}
           onClick={mic.toggle}
+          aria-pressed={mic.listening}
           aria-label={mic.listening ? "Stop listening" : "Dictate message"}
         >
           {mic.icon}

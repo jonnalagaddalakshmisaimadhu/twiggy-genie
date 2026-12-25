@@ -2,6 +2,7 @@ import { useEffect, useState, useRef } from "react";
 import { Check, Copy, UsersRound, RefreshCw, Minus, Plus } from "lucide-react";
 import {
   api,
+  human,
   money,
   date,
   type Dish,
@@ -50,6 +51,13 @@ export function GroupPanel({
   const [copied, copy] = useState(false);
   const [filter, search] = useState("");
   const lock = useRef(false);
+  const copyTimer = useRef<number | null>(null);
+  useEffect(
+    () => () => {
+      if (copyTimer.current !== null) clearTimeout(copyTimer.current);
+    },
+    [],
+  );
   const link =
     group?.seat === 1 && sessionStorage.getItem("share")
       ? location.origin + "/#join=" + sessionStorage.getItem("share")
@@ -144,8 +152,8 @@ export function GroupPanel({
           checkout.
         </p>
         <button className="row" onClick={preferences}>
-          Your preferences · {profile.diet} ·{" "}
-          {profile.allergens.join(", ") || "No allergies declared"}
+          Your preferences · {human(profile.diet)} ·{" "}
+          {profile.allergens.map(human).join(", ") || "No allergies declared"}
         </button>
         {id ? (
           <p>
@@ -230,7 +238,7 @@ export function GroupPanel({
   if (!group)
     return (
       <div className="stack">
-        {alerts || "Loading group…"}
+        {alerts || <p role="status">Loading group…</p>}
         {err && (
           <>
             {sessionStorage.getItem("share") && revoke}
@@ -272,8 +280,16 @@ export function GroupPanel({
             disabled={busy}
             onClick={() =>
               run(async () => {
-                await navigator.clipboard.writeText(link);
+                try {
+                  await navigator.clipboard.writeText(link);
+                } catch {
+                  throw Error(
+                    "Couldn’t copy automatically. Select the link above and copy it manually.",
+                  );
+                }
                 copy(true);
+                if (copyTimer.current !== null) clearTimeout(copyTimer.current);
+                copyTimer.current = window.setTimeout(() => copy(false), 4000);
               })
             }
           >
@@ -338,9 +354,12 @@ export function GroupPanel({
               <div className="grow">
                 <b>{d.name}</b>
                 <small>
-                  {money(d.price)} · {d.veg_type} · Spice {d.spice_level}/5
+                  {money(d.price)} · {human(d.veg_type)} · Spice {d.spice_level}
+                  /5
                 </small>
-                <small>{d.allergens.join(", ") || "No allergens listed"}</small>
+                <small>
+                  {d.allergens.map(human).join(", ") || "No allergens listed"}
+                </small>
               </div>
               {qty > 0 && (
                 <>
