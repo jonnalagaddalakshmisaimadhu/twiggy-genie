@@ -1,4 +1,30 @@
-# Twiggy Genie evaluation · 21 December 2026
+# Twiggy Genie evaluation
+
+## Release verification · 26 December 2026
+
+The official ZIP contains cases and expected outcomes. The project supplies the scoring code. All 40 original tasks count in each run, including unavailable requests. A scripted user approves only simulated previews. The local runner inspects PostgreSQL after each turn. The public checks use fresh profiles, conversation traces, cart snapshots, order history and order details over HTTPS.
+
+### Local regression
+
+The first cold run passed 35 with four blocked and one model timeout. The next run passed 36. After the release changes, the Qwen run passed **36/40** with four blocked, zero other failures, zero observed constraint violations and no unauthorized orders. Five approved orders, 53 turns, 109 successful calls, 2.725 calls per task. Mean, p50 and p95 were 1,030.07, 951.86 and 2,240.73 ms. Qwen reported 18,284 input and 1,470 output tokens. Monetary cost was unavailable.
+
+### Service failures and recovery
+
+Three Vercel runs before the combined release passed 32, 34 and 34 tasks. The first had four connection errors and one provider limit, the second had one of each, and the third timed out connecting for cases 11 and 12. A separate direct Render run then passed only 9, with 2 blocked and **29 provider rate limits**. The deployment therefore needed to address both connectivity and planning availability.
+
+To isolate throttling, an additional local run injected a rate-limit error on all 34 planner calls while using real MCP and PostgreSQL. The planner errors remained visible in the metrics. The read-only recovery path passed 36 tasks, with the same four blocked. It used 55 turns and 112 successful tool calls. There were five approved orders, zero unauthorized orders and zero observed violations. This is a fault-injection measurement. It does not measure language model quality or live latency.
+
+### Public release checks
+
+After deploying `0c37fc9`, two overlapping runs each passed 35 tasks, blocked four and encountered one failure before receiving a token. Vercel timed out on case 2. That case passed separately in a new session. Render returned an HTTP error on case 39. The original status code was not captured. These results retain the failures. The Vercel run used read-only recovery on 24 turns and the Render run on 28 turns. Each had zero observed violations and no unauthorized orders.
+
+The next test ran all 40 profiles sequentially on Render, reusing HTTP connections and allowing retries only while connecting. The harness never replayed an uncertain chat or order write. It recorded **36 passes, 4 blocked, 0 other failures** and 40 successful logouts. Case 39 passed. It verified five approved simulated orders, 55 turns, 112 calls, zero observed violations and zero unauthorized orders. Mean calls were 2.8. Mean, median and p95 chat latency per case were 1,640.93, 1,226.5 and 4,469 ms, excluding setup, pacing and independent state checks. No monetary cost was reported.
+
+All 34 model-dependent turns on this pass used catalog recovery after a real provider rate limit. This is evidence of limited-mode operation. More complex language may still require a functioning provider. The unthrottled Qwen run above exercises the regular model path. External clients can use MCP directly without a language model key.
+
+The separate sequential Vercel run passed **35/40**. Four requests had no eligible match. Case 27 lost its connection before any tool call and passed separately in a fresh session, with no credit added to the original run. We recorded 33 recovery turns, 110 calls, five approved simulated orders, 39 confirmed logouts, zero observed violations and zero unauthorized orders. The Vercel root URL also intermittently timed out before an HTTP response. Use the Render site to avoid the extra proxy hop.
+
+## Earlier baseline · 21 December 2026
 
 Both runs used all 40 supplied v1 intents, original profiles and unchanged expectations. The strict local score increased from **33/40 (82.5%) to 36/40 (90%)**. The 95% development target remains unmet. Four cases could not demonstrate a required behavior under the supplied constraints. They count in the denominator and receive no credit. The organizer supplies expectations but no grading program in the ZIP. These figures are local measurements on the official sample. The 15 hidden tests and public endpoint were outside this run.
 

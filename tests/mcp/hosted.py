@@ -1,13 +1,18 @@
-"""Opt-in Vercel checks. Use only synthetic evaluator sessions, never real accounts."""
+"""Opt-in production checks. Only use synthetic sessions on a known release host."""
 
 import asyncio
 import json
+import os
 from contextlib import asynccontextmanager
 
 import httpx
 import pytest
 
-SITE = "https://twiggy-genie-blue.vercel.app"
+SITES = {
+    "vercel": "https://twiggy-genie-blue.vercel.app",
+    "render": "https://twiggy-genie-api-sv1b.onrender.com",
+}
+SITE = SITES[os.environ.get("TWIGGY_CHECK_SITE", "vercel")]
 ACCEPT = {"Accept": "application/json, text/event-stream"}
 PROFILE = {"city": "Bengaluru", "diet": "veg", "allergens": ["peanuts"], "budget": 500}
 
@@ -65,7 +70,9 @@ async def evaluator(http, profile):
 
 
 async def test_public_contract(http, connect, call):
-    assert (await http.get("/")).status_code == 200
+    home = await http.get("/")
+    assert home.status_code == 200 and "Twiggy Genie" in home.text
+    assert home.headers["x-frame-options"] == "DENY"
     assert (await http.get("/health")).json()["status"] == "ok"
     assert (await http.get("/ready")).json() == {
         "status": "ready",

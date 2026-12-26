@@ -2,9 +2,13 @@
 
 ## Public services
 
+The [Render site](https://twiggy-genie-api-sv1b.onrender.com/) serves the frontend, REST API, SSE and MCP together. The [Vercel frontend](https://twiggy-genie-blue.vercel.app/) remains available. For an automated task, keep the same host for token issuance and MCP. In a browser, opening a different host starts a separate session.
+
+On 26 December some connections to Vercel timed out before HTTP, even on the static root. Render remained reachable during those checks. After a separate idle period, both readiness requests exceeded a short nine-second deadline and later returned 200. The [hosted tests](tests/mcp/hosted.py) now allow a bounded warm-up for read-only readiness. They never retry a cart change or purchase after an ambiguous response. The combined Render site avoids a dependency on the Vercel connection. Both sites still rely on one database.
+
 [Open Twiggy Genie](https://twiggy-genie-blue.vercel.app/) · [API health](https://twiggy-genie-blue.vercel.app/health) · [catalog readiness](https://twiggy-genie-blue.vercel.app/ready). The submission host serves both `POST /api/eval/token` and Streamable HTTP at `/mcp`. See [the request and response](README.md#try-the-api). Avoid sending personal data or credentials in chat.
 
-The first public release used the Vercel Hobby plan and a free Docker web service with PostgreSQL 17 in Singapore. The production browser origin is `https://twiggy-genie-blue.vercel.app`. Render accepts this exact origin. The example domains below are for a separate installation.
+The first public release used the Vercel Hobby plan and a free Docker web service with PostgreSQL 17 in Singapore. The configured browser origin is `https://twiggy-genie-blue.vercel.app`. Render also accepts its own exact HTTPS origin derived from the validated platform hostname. The example domains below are for a separate installation.
 
 **Availability risk.** The free database expires **21 January 2027**, ten days before the required end date. Arrange a backed-up migration or approve an upgrade before expiry. The [free web service](https://render.com/docs/free) sleeps after idle periods. Model quotas and cold starts can delay or interrupt requests. Continuous availability through 31 January has not been established.
 
@@ -27,7 +31,7 @@ Project rules take precedence over file rules. If changing backends, update the 
 
 ## Releasing changes
 
-The UI is a [Vercel Drop](https://vercel.com/docs/drop) upload originally built from `efa934b`. Automatic deployment is off. From the repository root build the static application and package only its public files and the headers and rewrites from [the source configuration](frontend/vercel.json).
+The Vercel frontend uses [Vercel Drop](https://vercel.com/docs/drop). Automatic deployment is off. From the repository root build the static application and package only its public files and the headers and rewrites from [the source configuration](frontend/vercel.json).
 
 ```powershell
 $env:VITE_API_ORIGIN = "https://twiggy-genie-api-sv1b.onrender.com"
@@ -74,6 +78,12 @@ docker build -t twiggy-genie:verify .
 The browser suite runs twice, first combined and then with separate loopback origins. The Docker test creates disposable PostgreSQL and API containers. It checks the real clock, so run it when Bengaluru restaurants are open. A skipped checkout requires a rerun. The [configuration tests](tests/test_deployment.py) exercise hosted validation and mock Groq responses. The live local test uses the configured model.
 
 ## Verified release and remaining operations
+
+On 26 December Render deployed [0c37fc9](https://github.com/jonnalagaddalakshmisaimadhu/twiggy-genie/commit/0c37fc996147af24d51f2dcb793861eb7e528e4a). [GitHub Actions](https://github.com/jonnalagaddalakshmisaimadhu/twiggy-genie/actions/runs/51934849169) passed. The Vercel bundle had already been deployed from the same frontend sources. Its 20 public files matched the local build. The Render build uses relative API paths, so its JavaScript filename differs. Both hosts reported 120 restaurants and 3,000 dishes. Inspector discovered 13 typed tools and completed a ₹343 simulated purchase, tracking, cancellation and token revocation on each host.
+
+The Vercel browser check used Chrome Incognito to add and remove a ₹272 item. The combined Render app displayed the live cart and restaurant search calls for a vegetarian meal under ₹300. Separate HTTPS checks exercised signup, invalid and valid login, logout, group invitations, guest restrictions and shared cart updates.
+
+The final hosted suite passed all three tests in 39.77 s on Render and 59.50 s via Vercel. Each run verified 40/40 supplied profiles. A separate ₹2,058 simulated checkout on Render required two approvals. Foreign, stale and replayed confirmations failed. SSE delivered PLACED, ACCEPTED, PREPARING, OUT_FOR_DELIVERY and DELIVERED at 0, 61, 120, 181 and 240 seconds. MCP confirmed delivery. Both test sessions were revoked.
 
 On 22 December 2026 Render marked [1718c25](https://github.com/jonnalagaddalakshmisaimadhu/twiggy-genie/commit/1718c257cdfa0f8e7f7ed67403b833bfd2b32945) deployed. The public Vercel page returned 200. Its main JS and CSS matched the local Vercel build byte for byte. Both health endpoints passed. Readiness reported 120 restaurants and 3,000 dishes. Preflight for chat streaming returned 200 for the production UI and 400 with no allow-origin header for an unrelated origin.
 

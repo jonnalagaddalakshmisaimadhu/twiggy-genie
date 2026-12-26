@@ -1,5 +1,7 @@
 # Progress and missing dependencies
 
+**26 December 2026 · Release checks.** See the [current audit](AUDIT.md), [deployment report](DEPLOYMENT.md) and [evaluation breakdown](EVALUATION.md) for the tested revision and outstanding availability risks. Earlier entries below describe the state on their own dates.
+
 **23 December 2026 · Shared cart approval.** A guest's live updates could interrupt host approval. After changing the snapshot locks, 193 regression tests and 16 additional adversarial cases passed. All 11 browser scenarios passed with a combined server and again with separate frontend and backend origins. The local 12:30 IST simulation retained 36/40 passes, four blocked cases (5, 6, 15 and 29), zero observed violations and zero unauthorized orders. The [evaluation record](EVALUATION.md) separates this from the after-hours Vercel checks.
 
 **23 December 2026 · [Submission domain](DEPLOYMENT.md#submission-domain).** Vercel now forwards the evaluator API and MCP to Render. 190 local regression tests and 16 additional adversarial cases passed. Inspector checkout passed on the submission domain. Both deployed contract checks passed, including 40/40 sample profiles. See the [separate task evaluation](EVALUATION.md) and [remaining risks](AUDIT.md).
@@ -94,7 +96,7 @@ The workspace initially contained no files, Git repository, application, environ
 | Provider and sessions | No process values for `GEMINI_API_KEY`, `GOOGLE_API_KEY`, `GROQ_API_KEY` or `JWT_SECRET`. No secret values read into the report. | Configure one authorized tool-calling provider and model, check quota and pricing, generate a separate backend signing secret if using JWT. Store secrets only in ignored local configuration and host secret settings. |
 | Hosting and GitHub | No project remote or verified deployment. Account access, costs, quotas and availability unknown. | With authorization create a fresh public repository, connect CI, provision persistent PostgreSQL and HTTPS backend/frontend, configure secrets, CORS and streaming, migrate, seed privately and verify uptime through 31 Jan. No payment or publication performed. |
 
-## Open decisions and evidence
+## Open decisions at the initial planning checkpoint
 
 - The dashboard date differs from the public rules. Use the [earlier readiness target](PLAN.md). Keep honest commit history across the working days.
 - Verify defaults for schedule, missing coordinates, budget, high-value acknowledgement and unavailable matches against actual outcomes. The [architecture](ARCHITECTURE.md) identifies proposals. The organizer gives no full tool argument schemas.

@@ -1,10 +1,10 @@
-# Phase 9 engineering audit · 22 December 2026
+# Twiggy Genie release audit · 26 December 2026
 
-[Open Genie](https://twiggy-genie-blue.vercel.app/) · [Readiness](https://twiggy-genie-blue.vercel.app/ready) · [Public repository](https://github.com/jonnalagaddalakshmisaimadhu/twiggy-genie) · [Requirement-by-requirement evidence](REQUIREMENTS.md) · [Walkthrough](WALKTHROUGH_PREP.md)
+[Open Genie](https://twiggy-genie-api-sv1b.onrender.com/) · [Readiness](https://twiggy-genie-api-sv1b.onrender.com/ready) · [Public repository](https://github.com/jonnalagaddalakshmisaimadhu/twiggy-genie) · [Requirement-by-requirement evidence](REQUIREMENTS.md) · [Walkthrough](WALKTHROUGH_PREP.md)
 
-**23 December update** — The [submission domain](DEPLOYMENT.md#submission-domain) now serves both the evaluator token endpoint and MCP. Inspector checkout passed through Vercel. Fresh authenticated cart access passed for all 40 profiles. The [evaluation record](EVALUATION.md) distinguishes profile access, the interrupted Vercel run and complete sample scoring.
+**Release verified.** Render deployed [0c37fc9](https://github.com/jonnalagaddalakshmisaimadhu/twiggy-genie/commit/0c37fc996147af24d51f2dcb793861eb7e528e4a). All 20 files served by Vercel matched the local Vercel build. The guest app loaded in Chrome Incognito and reflected both cart addition and removal. On both sites, the official Inspector completed a simulated checkout, tracking and cancellation. The [hosted suite](tests/mcp/hosted.py) passed 3/3 on each, including all 40 profiles, SSE, cross-user rejection, injected descriptions and a second approval requirement above ₹2,000.
 
-**Status** — The application is live. Both checks of the 40 supplied intents passed 36. The most urgent open issue is database expiry on **21 January 2027**, ten days before the required availability window ends. The participant retains control of submission. No submission was made.
+The release passed **210 regression tests, 136 defensive checks and 18 additional local model scenarios**. The unchanged frontend also passed 11 Playwright scenarios in each of two configurations before the rate-limit changes. The [evaluation record](EVALUATION.md) separates the 36/40 local result, hosted tasks and profile checks. The free database expires **21 January 2027**, ten days before the required availability window ends. The participant controls submission.
 
 ## A–D. Implementation and coverage
 
@@ -22,10 +22,10 @@ The project joins a simulated commerce backend, an authenticated remote MCP serv
 | UI, G1 and G3 · 14–15 | [Control tests](frontend/tests/controls.spec.ts) exercised desktop and mobile layouts, error and reconnect paths, history, cart and tracking. [Live SSE](DEPLOYMENT.md) carried real tool events followed by grounded text. |
 | G2 · 15 | [Preferences](backend/app/agent/preferences.py) rank eligible choices using the last 20 same-city deliveries. [Tests](tests/agent/test_memory.py) checked cold start, cancelled and pending orders, multi-item totals, owner isolation, scoring and eligibility. |
 | Bonuses · 16 | [Group ordering and voice controls](frontend/tests/bonus.spec.ts), [invitation scope](tests/test_groups.py), [Hinglish](tests/agent/live_hinglish.py) and IST meal suggestions. Browser voice adapters were simulated. Physical speech and hearing output need a device rehearsal. No weather integration. |
-| Engineering · 2–4, 19–24 | [CI](.github/workflows/ci.yml), [build settings](tests/test_deployment.py), [failure handling](tests/agent/test_failures.py), [Linux restart](tests/container_genie.py) and [deployment](DEPLOYMENT.md). Continued availability and multi-day history remain open. |
+| Engineering · 2–4, 19–24 | [CI](.github/workflows/ci.yml), [build settings](tests/test_deployment.py), [failure handling](tests/agent/test_failures.py), [Linux restart](tests/container_genie.py) and [deployment](DEPLOYMENT.md). Continued availability remains open. |
 | Delivery · 25–31 | [Setup and tools](README.md), [nine architecture diagrams](ARCHITECTURE.md), [AI usage](AI_USAGE_LOG.md), [walkthrough](WALKTHROUGH_PREP.md), [schedule](PLAN.md) and [actual chronology](PROGRESS.md). The planned schedule is separate from commit dates. |
 
-## E–H. Measured results
+## E–H. Earlier baseline · 22 December
 
 These test sets overlap. Counts are reported separately. All orders were simulated.
 
@@ -44,24 +44,22 @@ These test sets overlap. Counts are reported separately. All orders were simulat
 
 ## I–K. Public access
 
-1. Open the [app](https://twiggy-genie-blue.vercel.app/) and [repository](https://github.com/jonnalagaddalakshmisaimadhu/twiggy-genie) signed out. The public repository creation time was 22 December 2026 at 05:16:20 UTC, after the 21 December unlock.
-2. Check [API readiness](https://twiggy-genie-blue.vercel.app/ready). Send `POST /api/eval/token` with the [documented profile](REQUIREMENTS.md#data-user-identity-and-evaluator-access) to that API host. Keep the returned bearer private.
-3. Use `https://twiggy-genie-blue.vercel.app/mcp` in an authenticated Streamable HTTP client. [Inspector instructions](README.md#reproduce-the-real-client-test) cover discovery and menu retrieval. Opening that address in a normal tab returns a 401 challenge. A valid token and MCP POST exchange are required.
+1. Open the [app](https://twiggy-genie-api-sv1b.onrender.com/) and [repository](https://github.com/jonnalagaddalakshmisaimadhu/twiggy-genie) signed out. The public repository creation time was 22 December 2026 at 05:16:20 UTC, after the 21 December unlock.
+2. Check [API readiness](https://twiggy-genie-api-sv1b.onrender.com/ready). Send `POST /api/eval/token` with the [documented profile](REQUIREMENTS.md#data-user-identity-and-evaluator-access) to that API host. Keep the returned bearer private.
+3. Use `https://twiggy-genie-api-sv1b.onrender.com/mcp` in an authenticated Streamable HTTP client. [Inspector instructions](README.md#reproduce-the-real-client-test) cover discovery and menu retrieval. Opening that address in a normal tab returns a 401 challenge. A valid token and MCP POST exchange are required.
 
 ## L–M. Remaining risks and personal checklist
 
 - [ ] Resolve the managed database lifetime before 21 January. Back up, migrate or extend it, test restoration and verify service through 31 January. The [Render free plan](https://render.com/docs/free) can sleep after 15 idle minutes. Cold starts and Groq limits can affect evaluation. No paid change was authorized or performed.
-- [ ] Recheck public URLs, genuine account login, a fresh token, tool discovery, actual orders, SSE and history before locking any links. Production checks covered reload and normal delivery. The deliberate restart test ran in Docker.
-- [ ] Review the original brief, rules and account eligibility personally. Git commits span 22 and 23 December. The portal checklist mentions five days. Continue only genuine work on its actual dates. No backdating or artificial history. Solo participation and track selection require participant verification.
+- [x] Rechecked public URLs, account signup and login, fresh evaluator profiles, tool discovery, simulated orders, SSE and history. The deliberate restart test ran in Docker.
+- [ ] Review the original brief, declaration and account eligibility personally. Support clarified that genuine incremental work is sufficient and daily commits are optional. Evaluation uses the repository at submission time.
 - [ ] Rehearse the [walkthrough](WALKTHROUGH_PREP.md) with camera and microphone. Confirm audio hardware separately. Review the [AI disclosure](AI_USAGE_LOG.md) and explain the decisions personally.
-- [ ] Check the signed-in deadline. The [public rules](https://acciojob.com/aiopen/rules) list 26 December 2026 at 11:59 PM IST. The [overview](https://acciojob.com/aiopen) and earlier participant view indicated 27 December. Plan for the earlier cutoff. Only the participant submits.
+- [ ] Check the signed-in deadline before submitting. The participant dashboard showed 27 December 2026 at 11:59 PM IST. Only the participant submits.
 
 ## N. Three-line description
 
-339 characters including two line breaks.
-
 ```text
-Twiggy Genie is a conversational food-ordering simulator built on the official six-city catalog.
-LangGraph calls authenticated MCP tools for discovery, cart edits, checkout and live tracking.
-Server-side checks enforce dietary restrictions, spending limits and explicit approvals. Both local and hosted checks passed 36 of 40 sample cases.
+Twiggy Genie helps users find meals across six cities, edit a cart and track simulated orders in chat.
+LangGraph calls authenticated MCP tools backed by FastAPI and PostgreSQL to enforce diet, budget and checkout approvals.
+Next I would improve cold-start reliability and test voice ordering on more devices.
 ```

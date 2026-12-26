@@ -224,10 +224,15 @@ flowchart LR
     Browser --> Proxy[Render HTTPS ingress]
     Evaluator --> Routes[Vercel API and MCP rewrites] --> Proxy
     Proxy --> Backend[Render FastAPI and MCP]
+    Backend --> Static[Same-origin React build]
     Backend --> PG[(Managed PostgreSQL)]
     Backend --> Provider[Groq tool calling]
     Backend --> Startup[Startup migration and catalog check] --> PG
     Monitor[Readiness and uptime checks] --> Proxy
 ```
+
+The [Docker build](Dockerfile) compiles a second copy of the same React source with relative API paths. The runtime contains only the compiled frontend alongside the Python service. REST and MCP routes are registered before static files. An evaluator who cannot reach the Vercel edge can open the Render site directly. Sessions are scoped to each browser origin. Both paths depend on the same Render process and database, so a database outage affects both.
+
+When the planner returns HTTP 429, [routing](backend/app/agent/routing.py) can extract a literal catalog search with the existing price, ETA, diet and exclusion rules. That turn can only search or ask for clarification. The response flags the limited mode, and metrics retain the provider error. Quantity and constraints survive an explicit follow-up selection. The standard approval checks still apply, including the second step above ₹2,000.
 
 The [hosting configuration](DEPLOYMENT.md#submission-domain) routes evaluator calls from the public app domain to Render. The browser continues streaming directly from Render. The agent uses loopback for MCP. Local checks cover cross-origin access, streams and restart durability. [Hosted verification](DEPLOYMENT.md) covers SSE, Inspector, CORS and a full delivery. The free instance can sleep. Sustained throughput, quota and availability through the evaluation window remain open. Model calls and MCP traffic share one backend worker.

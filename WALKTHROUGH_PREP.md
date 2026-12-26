@@ -6,7 +6,7 @@ Use this as a rehearsal outline. Explain the decisions in your own words, and di
 
 | Minutes | Show | What to establish |
 | --- | --- | --- |
-| 0–2 | [Live app](https://twiggy-genie-blue.vercel.app/) and [readiness](https://twiggy-genie-api-sv1b.onrender.com/ready) | This is simulated food ordering. Vercel serves the UI. Render hosts the agent, API and MCP server with PostgreSQL. Check availability beforehand. |
+| 0–2 | [Live app](https://twiggy-genie-api-sv1b.onrender.com/) and [readiness](https://twiggy-genie-api-sv1b.onrender.com/ready) | This is simulated food ordering. Render hosts the UI, agent, API and MCP service with PostgreSQL. The [Vercel frontend](https://twiggy-genie-blue.vercel.app/) uses the same backend. Check availability beforehand. |
 | 2–5 | Set Bengaluru, veg, no declared allergies and ₹800. Ask “Find a vegetarian dinner under ₹400”. | Inspect the actual tool names, price and ETA. Try “Add the first one”, “Make it two” and “Show my cart”. A retained tighter cap can block that edit. Explain it and keep a valid quantity. |
 | 5–8 | Ask for checkout. Decline an initial preview, edit a line, then request a new preview and approve. | No placement before approval. Show history and the timeline. Let the simulator run while explaining the next sections. |
 | 8–11 | [MCP instructions](README.md#reproduce-the-real-client-test) and [tool definitions](backend/app/mcp/tools.py) | Use a fresh evaluator session. Show discovery, search and menu results. Do not display the token, confirmation or high-value challenge. |
@@ -25,6 +25,8 @@ A natural-language statement cannot establish ownership or show that today's car
 When the owner responds, the server revalidates the cart and quote. Above ₹2,000 it requires a separate challenge and records a second approval. Row locks, unique order constraints and a single transaction cover consumption, order and item snapshots, the first status event and cart closure. An error rolls the transaction back. An edited, expired, replayed or foreign confirmation fails. If the response is lost, read history before retrying. The server can verify the calls made with a bearer. External clients must obtain human approval before calling the approval tools.
 
 ### How does the agent decide when to ask or act?
+
+If the model is rate limited, show the catalog-only notice. Try a literal dish search and inspect the tool trace. The fallback cannot edit a cart. A separate selection such as “Add the first one” goes through the normal MCP guardrails. The evaluation counts a provider error even when the task recovers.
 
 [Routing](backend/app/agent/routing.py) handles explicit commands, displayed choices and pending responses. For free text the [provider](backend/app/agent/provider.py) returns a typed plan. The plan cannot authorize payment or supply catalog prices. LangGraph checks for missing references and resolves selections against live MCP data. “Add it” after three choices needs one question. “Add the second one” selects a reference and checks it again. “Vegetarian dinner under ₹400” is specific enough to search even if the planner asks for more detail. A request to order stops at preview. Only a matching subsequent response can continue.
 
