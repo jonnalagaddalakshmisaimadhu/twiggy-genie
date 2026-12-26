@@ -37,6 +37,48 @@ async def test_failed_provider_has_no_effects(chat, http, remote_user, monkeypat
     assert not (await http.get("/api/orders", headers=auth)).json()
 
 
+async def test_rate_limited_search_is_read_only(chat, http, remote_user, monkeypatch):
+    async def limited(*args):
+        raise Problem("PROVIDER_LIMIT", "Busy")
+
+    monkeypatch.setattr(provider, "interpret", limited)
+    auth = await remote_user(budget=1000, diet="veg")
+    send = await chat(auth)
+    ambiguous = await send("Vegetarian lunch without sesame")
+    assert ambiguous["kind"] == "clarification" and not ambiguous["tools"]
+    result = await send("Order two masala dosa under 800 without peanuts")
+    assert result["kind"] == "suggestions" and result["choices"]
+    assert result["model_usage"]["fallback"] == "catalog_search"
+    assert "catalog search only" in result["reply"]
+    assert [tool["name"] for tool in result["tools"]] == ["view_cart", "search_restaurants"]
+    for item in result["choices"]:
+        assert "masala dosa" in item["name"].lower()
+        assert "peanut" not in item["allergens"] and item["veg_type"] == "veg"
+        assert item["price"] * 2 < 800
+    assert not (await http.get("/api/cart", headers=auth)).json()["items"]
+    added = await send("Add the first one")
+    assert added["cart"]["items"][0]["quantity"] == 2
+    assert (await send("Checkout"))["kind"] == "approval"
+    assert not (await http.get("/api/orders", headers=auth)).json()
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "buy without sesame",
+        "approve the meal",
+        "order 2 dosa for three",
+        "under 300 or under 500",
+        "pay for dinner",
+        "add 500 samosas",
+    ],
+)
+def test_limited_search_rejects_uncertain_input(text):
+    from backend.app.agent.routing import limited_search
+
+    assert limited_search(text).action == "clarify"
+
+
 async def test_disconnected_mcp_recovers(app, chat):
     send = await chat()
     settings = app.state.settings

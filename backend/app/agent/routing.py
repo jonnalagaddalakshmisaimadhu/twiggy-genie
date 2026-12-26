@@ -135,17 +135,25 @@ def requested_restaurant(text):
             return name
 
 
+PRICE = re.compile(
+    r"\b(under|below|within|up to|at most|budget(?: of)?|less than|max(?:imum)?)\s*(?:₹|inr|rs\.?)?\s*(\d[\d,]*\d|\d)\b(?!\s*(?:min|hour))"
+)
+MINUTES = re.compile(r"\b(?:(under|below|less than)\s+)?(\d+)\s*min(?:ute)?s?\b")
+
+
+def exclusion(allergen):
+    term = allergen.replace("_", r"[- ]")
+    return rf"\b(?:no|without|avoid|allergic to|allergy to) (?:any )?{term}\b|\b{term}[- ]free\b"
+
+
 def explicit_filters(text):
     data = {}
-    amount = re.search(
-        r"\b(under|below|within|up to|at most|budget(?: of)?|less than|max(?:imum)?)\s*(?:₹|inr|rs\.?)?\s*(\d[\d,]*\d|\d)\b(?!\s*(?:min|hour))",
-        text,
-    )
+    amount = PRICE.search(text)
     if amount:
         # Commerce limits are inclusive whole rupees. Round a strict cap down.
         cap = int(amount[2].replace(",", ""))
         data["budget"] = max(0, cap - int(amount[1] in {"under", "below", "less than"}))
-    eta = re.search(r"\b(?:(under|below|less than)\s+)?(\d+)\s*min(?:ute)?s?\b", text)
+    eta = MINUTES.search(text)
     if eta:
         data["max_eta"] = int(eta[2]) - int(bool(eta[1]))
         if not 1 <= data["max_eta"] <= 1440:
@@ -162,15 +170,64 @@ def explicit_filters(text):
         data["min_spice"] = 3
     avoid = set()
     for allergen in ALLERGENS | ALIASES.keys():
-        term = allergen.replace("_", r"[- ]")
-        if re.search(
-            rf"\b(?:no|without|avoid|allergic to|allergy to) (?:any )?{term}\b|\b{term}[- ]free\b",
-            text,
-        ):
+        if re.search(exclusion(allergen), text):
             avoid.add(ALIASES.get(allergen, allergen))
     if avoid:
         data["allergens"] = sorted(avoid)
     return data
+
+
+def limited_search(text):
+    """Read-only discovery during throttling. Keep unmatched words as literal search terms."""
+    clarify = Plan(action="clarify")
+    if re.search(
+        r"\b(?:approve|confirm|checkout|cancel|cart|remove|swap|replace|pay|change|yes)\b", text
+    ):
+        return clarify
+    if len(PRICE.findall(text)) > 1 or len(MINUTES.findall(text)) > 1:
+        return clarify
+    branch = requested_restaurant(text)
+    remaining = text.replace(branch, "", 1) if branch else text
+    remaining = MINUTES.sub(" ", PRICE.sub(" ", remaining))
+    for allergen in ALLERGENS | ALIASES.keys():
+        remaining = re.sub(exclusion(allergen), " ", remaining)
+    if re.search(
+        r"\b(?:no|without|avoid|allergic|allergy|free|except|exclude|or|non|not)\b", remaining
+    ):
+        return clarify
+    remaining = re.sub(
+        r"^(?:please )?(?:show me|find me|get me|i want|i'd like|find|show|order|buy|add|suggest|recommend)\b",
+        "",
+        remaining,
+    ).strip()
+    counts = re.findall(rf"(?:^|\bfor )({COUNT})\b(?!\s*min)", remaining)
+    if len(counts) > 1 or (counts and not 1 <= number(counts[0]) <= 100):
+        return clarify
+    quantity = number(counts[0]) if counts else None
+    remaining = re.sub(rf"(?:^|\bfor )({COUNT})\b(?: people| portions| servings)?", "", remaining)
+    if re.search(r"[\d₹]", remaining):
+        return clarify
+    if branch:
+        return (
+            Plan(action="search", query=branch, quantity=quantity)
+            if len(branch) <= 100
+            else clarify
+        )
+    # The existing catalog layer extracts cuisine and applies the original constraints.
+    remaining = re.sub(
+        r"\b(?:that arrives in|delivered in|i am|i'm|in|within|please|a|an|some|vegetarian|veg|jain|eggetarian|spicy|mild|light)\b",
+        " ",
+        remaining,
+    )
+    query = clean(remaining.replace(",", " "))
+    if re.fullmatch(
+        r"(?:south indian|north indian|chinese|street food|healthy|desserts?|seafood)(?: food| dishes| options)?",
+        query,
+    ):
+        return Plan(action="search", quantity=quantity)
+    if len(query) > 100 or (not query and not explicit_filters(text)):
+        return clarify
+    return Plan(action="search", query=query or None, quantity=quantity)
 
 
 async def route(c, settings):
@@ -223,7 +280,14 @@ async def route(c, settings):
     if not plan:
         # Resolve references and carry forward constraints in code. The model only
         # extracts new facts from this utterance, never from previous suggestions.
-        plan = await provider.interpret(settings, text if mixed else req.message, c.usage)
+        try:
+            plan = await provider.interpret(settings, text if mixed else req.message, c.usage)
+        except Problem as exc:
+            if exc.code != "PROVIDER_LIMIT":
+                raise
+            c.usage["fallback"] = "catalog_search"
+            # Return before any verb can promote a suggestion to an edit or order.
+            return "plan", limited_search(text)
         restaurant = requested_restaurant(text)
         if restaurant:
             plan = plan.model_copy(update={"query": restaurant, "quantity": None, "cuisine": None})

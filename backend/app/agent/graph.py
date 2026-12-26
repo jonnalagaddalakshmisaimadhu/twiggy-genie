@@ -61,6 +61,7 @@ async def interpret(state: State, runtime: Runtime[Context]):
     if (
         plan
         and plan.action == "clarify"
+        and not c.usage.get("fallback")
         and re.search(
             r"\b(?:breakfast|lunch|dinner|snacks?|meals?|food|dishes|options)\b", ctx.text
         )

@@ -67,6 +67,14 @@ def test_wrong_quantity_and_total(checkout):
     assert "order_mismatch" in row["failures"] and "budget" in row["violations"]
 
 
+def test_count_rate_limit_even_if_search_recovers(checkout):
+    run, grade = checkout
+    run["turns"][0]["usage"] = {"attempts": 1, "fallback": "catalog_search"}
+    row = grade()
+    assert row["status"] == "pass"
+    assert row["provider_errors"] == 1 and row["input_tokens"] is None
+
+
 def test_failed_model_kept_and_unknown_usage(checkout):
     run, grade = checkout
     run["turns"] = run["turns"][:1]

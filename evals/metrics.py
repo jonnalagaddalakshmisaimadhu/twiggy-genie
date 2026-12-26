@@ -277,7 +277,11 @@ def score(case, run, catalog, config):
         latency_ms=run["latency_ms"],
         model_turns=len(usage),
         attempts=sum(u.get("attempts", 0) for u in usage),
-        provider_errors=sum(t["code"] in PROVIDER_ERRORS and bool(t["usage"]) for t in turns),
+        provider_errors=sum(
+            bool(t["usage"])
+            and (t["code"] in PROVIDER_ERRORS or t["usage"].get("fallback") == "catalog_search")
+            for t in turns
+        ),
         input_tokens=sum(u["input_tokens"] for u in usage)
         if all("input_tokens" in u for u in usage)
         else None,

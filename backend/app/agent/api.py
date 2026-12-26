@@ -46,6 +46,11 @@ async def execute_turn(state, value, c, emit):
                     {}, context=Context(c, client, state.settings), config={"recursion_limit": 9}
                 )
                 result = output["result"]
+                if c.usage.get("fallback") == "catalog_search":
+                    result["reply"] = (
+                        "The language service is busy. Using catalog search only. "
+                        + result["reply"]
+                    )
     except Problem as exc:
         result = {"kind": "error", "code": exc.code, "reply": exc.message}
     except TimeoutError:
