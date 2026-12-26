@@ -2,6 +2,8 @@
 
 ## 25–26 December 2026 · Interface and release verification
 
+Codex added bounded browser startup retries and session-preserving manual recovery for the Vercel frontend. Five focused browser tests passed on a separate frontend origin, including simulated interruptions and a check that an uncertain token request was sent only once.
+
 The participant reported using Antigravity for the responsive layout, accessibility and interaction changes in `e79fa65`. Codex reviewed that revision, rebuilt the site and checked the live Vercel files. It used synthetic accounts for hosted API, Inspector and browser checks.
 
 After connection timeouts and Groq rate limits, Codex added a same-origin Render build, a read-only search path for throttled turns, provider error reporting and hosted checkout tests. It tested regular planning and injected rate limits separately. See [evaluation evidence](EVALUATION.md) for measured outcomes. The participant handles the declaration and submission.

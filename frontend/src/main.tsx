@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import {
   getToken,
+  waitForService,
   api,
   stream,
   count,
@@ -94,6 +95,7 @@ function reset(token = "") {
   location.reload();
 }
 function App() {
+  const [startup, setStartup] = useState("Loading Twiggy Genie…");
   const [profile, P] = useState<Profile>(),
     [fatal, F] = useState(""),
     [error, E] = useState(""),
@@ -205,6 +207,19 @@ function App() {
     const expire = () => reset();
     window.addEventListener("expired", expire);
     const init = async () => {
+      const slow = setTimeout(
+        () => setStartup("Starting the kitchen… This can take a minute."),
+        4000,
+      );
+      try {
+        await waitForService((text) => {
+          clearTimeout(slow);
+          setStartup(text);
+        });
+      } finally {
+        clearTimeout(slow);
+      }
+      setStartup("Loading your menu…");
       if (!getToken()) {
         const { token } = await api<{ token: string }>(
           "/eval/token",
@@ -480,14 +495,14 @@ function App() {
         {fatal ? (
           <>
             <p role="alert">{fatal}</p>
-            <button className="primary" onClick={() => reset()}>
+            <button className="primary" onClick={() => location.reload()}>
               Try again
             </button>
           </>
         ) : (
           <div role="status" className="stack center">
             <LoaderCircle className="spin" aria-hidden="true" />
-            <small>Loading Twiggy Genie…</small>
+            <small>{startup}</small>
           </div>
         )}
       </div>

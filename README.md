@@ -2,7 +2,7 @@
 
 [GitHub repository](https://github.com/jonnalagaddalakshmisaimadhu/twiggy-genie) · [Project progress](PROGRESS.md) · [Vercel and Render setup](DEPLOYMENT.md) · [Development workflow](AGENTS.md)
 
-[Open Twiggy Genie on Render](https://twiggy-genie-api-sv1b.onrender.com/) · [Vercel frontend](https://twiggy-genie-blue.vercel.app/) · [API readiness](https://twiggy-genie-api-sv1b.onrender.com/ready) · [Streamable HTTP MCP](https://twiggy-genie-api-sv1b.onrender.com/mcp)
+[Open Twiggy Genie on Vercel](https://twiggy-genie-blue.vercel.app/) · [API readiness](https://twiggy-genie-blue.vercel.app/ready) · [Streamable HTTP MCP](https://twiggy-genie-blue.vercel.app/mcp) · [Render backup](https://twiggy-genie-api-sv1b.onrender.com/)
 
 A simulated food-ordering application for India AI Open, AI Engineer Build. The responsive Genie web interface connects to the LangGraph agent, which uses the same authenticated Streamable HTTP MCP server as external clients. The browser and MCP share PostgreSQL, catalog search, checkout, tracking and safety checks. See the [local evaluation](EVALUATION.md) and [hosted checks](DEPLOYMENT.md). No real orders or payments are made. The free backend may take time to wake up. Use test data. Free-form chat messages go to Groq. The MCP endpoint requires a bearer token and a compatible client.
 
@@ -203,7 +203,7 @@ After reviewing the options, try `Send-GenieTurn "Add the first one" $thread`. C
 
 ## Evaluation results
 
-**Vercel cross-check, 26 December.** The separate final run passed **35/40**. Four requests had no eligible match and case 27 lost its connection. Case 27 passed in a fresh session without changing the score. Prefer the [Render site](https://twiggy-genie-api-sv1b.onrender.com/) for evaluation. It serves the app, token endpoint and MCP directly from one host.
+**Vercel cross-check, 26 December.** The separate run passed **35/40**. Four requests had no eligible match and case 27 lost its connection. Case 27 passed in a fresh session without changing the score. The subsequent browser update checks readiness up to three times before starting a guest session. Try again preserves the session. The five targeted browser checks passed, including interrupted connections. Browser retries do not affect external MCP clients or the initial page download.
 
 **Live Render check, 26 December.** The isolated run passed **36/40** with 4 unavailable requests, no other failures and no observed violations or unauthorized orders. All 34 planner calls encountered throttling, so discovery used the limited catalog path. This result measures the application's recovery behavior. It does not establish current Groq availability. Cases 5, 6, 15 and 29 remain uncredited. Mean calls were 2.8 per task, mean chat latency was 1,640.93 ms and p95 was 4,469 ms. Cost was unavailable.
 

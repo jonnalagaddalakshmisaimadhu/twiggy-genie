@@ -159,6 +159,38 @@ export function picks(rows: Restaurant[], round: number, priority: number[]) {
   ].slice(0, 3);
 }
 export const getToken = () => sessionStorage.getItem("twiggy.session") || "";
+const origin = import.meta.env.VITE_API_ORIGIN || "";
+const transient = [408, 502, 503, 504];
+const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// A sleeping service can take longer than one gateway request to start.
+// Probe without credentials before the single guest-session POST.
+export async function waitForService(progress: (text: string) => void) {
+  if (import.meta.env.DEV && !origin) return;
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    if (attempt > 1) {
+      progress(`Reconnecting to Twiggy… Attempt ${attempt} of 3`);
+      await pause(1000 * (attempt - 1));
+    }
+    try {
+      const response = await fetch(origin + "/ready", {
+        credentials: "omit",
+        cache: "no-store",
+        redirect: "error",
+        signal: AbortSignal.timeout(22000),
+      });
+      if (response.ok) {
+        if ((await response.json()).status === "ready") return;
+      } else if (!transient.includes(response.status)) break;
+    } catch {
+      // A connection timeout or incomplete readiness response is safe to retry.
+    }
+  }
+  throw Error(
+    "Twiggy is taking longer than usual to connect. Please try again.",
+  );
+}
+
 export async function request(
   path: string,
   method = "GET",
@@ -166,20 +198,35 @@ export async function request(
   signal?: AbortSignal,
 ) {
   const token = getToken();
-  const res = await fetch(
-    (import.meta.env.VITE_API_ORIGIN || "") + "/api" + path,
-    {
+  const read = method === "GET" && !signal;
+  const send = () =>
+    fetch(origin + "/api" + path, {
       redirect: "error",
       credentials: "omit",
       method,
-      signal,
+      signal:
+        signal ??
+        (read || path === "/eval/token"
+          ? AbortSignal.timeout(20000)
+          : undefined),
       headers: {
         ...(token ? { Authorization: "Bearer " + token } : {}),
         ...(data ? { "Content-Type": "application/json" } : {}),
       },
       body: data ? JSON.stringify(data) : undefined,
-    },
-  );
+    });
+  // Never replay writes or streams, or reuse a token after the session changes.
+  let res: Response | undefined;
+  try {
+    res = await send();
+  } catch (error) {
+    if (!read) throw error;
+  }
+  if (!res || (read && transient.includes(res.status))) {
+    await pause(750);
+    if (token !== getToken()) throw Error("Session changed.");
+    res = await send();
+  }
   if (!res.ok) {
     const value = await res.json().catch(() => null);
     if (
