@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 import secrets
 import subprocess
 import time
@@ -105,6 +106,18 @@ def test_container(container):
     base = ready()
     headers = {"Origin": origin, "Host": "genie-check.onrender.com"}
     with httpx.Client(base_url=base, headers=headers, trust_env=False, timeout=20) as client:
+        home = client.get("/").raise_for_status()
+        assert "Twiggy Genie" in home.text
+        assert "connect-src 'self';" in home.headers["content-security-policy"]
+        assert home.headers["x-frame-options"] == "DENY"
+        assert client.get("/index.html").headers["referrer-policy"] == "no-referrer"
+        assets = re.findall(r'(?:src|href)="(/assets/[^"]+)"', home.text)
+        assert {url.rsplit(".", 1)[1] for url in assets} >= {"css", "js"}
+        for url in assets:
+            asset = client.get(url).raise_for_status()
+            assert "onrender.com" not in asset.text
+        for path in ("/.env", "/package.json", "/api/missing"):
+            assert client.get(path).status_code == 404
         assert client.get("/api/cart").status_code == 401
         for path in ("/api/chat/stream", "/api/live", "/mcp"):
             p = client.options(

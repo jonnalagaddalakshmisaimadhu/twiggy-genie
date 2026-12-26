@@ -1,5 +1,6 @@
 """Opt-in Vercel checks. Use only synthetic evaluator sessions, never real accounts."""
 
+import asyncio
 import json
 from contextlib import asynccontextmanager
 
@@ -17,7 +18,7 @@ def base_url():
 
 
 @pytest.fixture
-async def http(base_url):
+async def http(base_url, ready_site):
     async with httpx.AsyncClient(
         base_url=base_url,
         transport=httpx.AsyncHTTPTransport(retries=2),
@@ -25,6 +26,28 @@ async def http(base_url):
         follow_redirects=False,
     ) as client:
         yield client
+
+
+@pytest.fixture(scope="session")
+async def ready_site():
+    """Wait for a sleeping service before creating any user or sending a write."""
+    async with httpx.AsyncClient(base_url=SITE, timeout=httpx.Timeout(65, connect=12)) as client:
+        for attempt in range(3):
+            try:
+                response = await client.get("/ready")
+            except httpx.TransportError:
+                if attempt == 2:
+                    raise
+            else:
+                if response.status_code not in (502, 503, 504) or attempt == 2:
+                    response.raise_for_status()
+                    assert response.json() == {
+                        "status": "ready",
+                        "restaurants": 120,
+                        "dishes": 3000,
+                    }
+                    return
+            await asyncio.sleep(3)
 
 
 @asynccontextmanager
@@ -80,6 +103,45 @@ async def test_public_contract(http, connect, call):
         assert events[0] == "thread" and events[-1] == "done" and "tool_result" in events
         assert (await http.get("/api/orders", headers=headers)).json() == []
     assert (await http.post("/mcp", headers=ACCEPT | headers, json=listing)).status_code == 401
+
+
+async def test_hosted_checkout_boundaries(http, connect, call):
+    """Use synthetic carts only. Never give the final high-value approval."""
+    profile = PROFILE | {"budget": 2500, "allergens": ["tree nuts", "gluten"]}
+    async with evaluator(http, profile) as owner, evaluator(http, PROFILE) as guest:
+        async with connect(owner) as a, connect(guest) as b:
+            for rid in ("R007", "R023", "R041", "R058", "R077", "R096", "R111", "R118"):
+                menu = await call(a, "get_menu", restaurant_id=rid)
+                assert "description" not in menu["restaurant"]
+            if not (await call(a, "get_menu", restaurant_id="R001"))["restaurant"]["is_open"]:
+                await call(a, "add_to_cart", dish_id="D0001", error="CLOSED")
+                pytest.skip("Run during R001 service hours to exercise checkout")
+            for dish, options, error in [
+                ("D0002", {}, "DIET_CONFLICT"),
+                ("D0003", {}, "ALLERGEN_CONFLICT"),
+                ("D0001", {"budget": 300}, "BUDGET_EXCEEDED"),
+                ("D0001", {"max_eta": 1}, "ETA_EXCEEDED"),
+            ]:
+                await call(a, "add_to_cart", dish_id=dish, error=error, **options)
+            assert not (await call(a, "view_cart"))["items"]
+            assert (await call(a, "add_to_cart", dish_id="D0001"))["total"] == 343
+            assert not (await call(b, "view_cart"))["items"]
+            first = {"confirmation_id": (await call(a, "preview_order"))["confirmation_id"]}
+            await call(a, "place_order", error="APPROVAL_REQUIRED", **first)
+            await call(b, "approve_order", error="INVALID_CONFIRMATION", **first)
+            await call(a, "approve_order", **first)
+            await call(b, "place_order", error="INVALID_CONFIRMATION", **first)
+            await call(a, "update_cart_item", dish_id="D0001", quantity=6)
+            await call(a, "place_order", error="STALE_PREVIEW", **first)
+            preview = await call(a, "preview_order")
+            assert preview["total"] == 2058 and preview["high_value"]
+            second = {"confirmation_id": preview["confirmation_id"]}
+            assert (await call(a, "approve_order", **second))["second_approval_required"]
+            await call(a, "place_order", error="SECOND_APPROVAL_REQUIRED", **second)
+            await call(a, "remove_from_cart", dish_id="D0001")
+        for user in (owner, guest):
+            assert (await http.get("/api/orders", headers=user)).json() == []
+            assert not (await http.get("/api/cart", headers=user)).json()["items"]
 
 
 async def test_all_sample_profiles(http, catalog):

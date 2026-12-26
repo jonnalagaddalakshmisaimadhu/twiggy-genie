@@ -18,12 +18,14 @@ def mount_frontend(app: FastAPI) -> None:
     @app.middleware("http")
     async def browser_headers(request, call_next):
         response = await call_next(request)
-        if request.url.path == "/":
+        if request.url.path in {"/", "/index.html"}:
             response.headers["Content-Security-Policy"] = (
                 "default-src 'self'; connect-src 'self'; object-src 'none'; "
                 "base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
             )
             response.headers["Referrer-Policy"] = "no-referrer"
+            response.headers["X-Frame-Options"] = "DENY"
+            response.headers["Permissions-Policy"] = "camera=(), microphone=(self), geolocation=()"
         return response
 
 

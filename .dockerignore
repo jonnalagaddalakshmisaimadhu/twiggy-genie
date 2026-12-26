@@ -4,3 +4,12 @@
 !backend/migrations/**/*.py
 !data/*.py
 !alembic.ini
+!frontend/package.json
+!frontend/package-lock.json
+!frontend/index.html
+!frontend/tsconfig.json
+!frontend/vite.config.ts
+!frontend/public/*.webp
+!frontend/src/*.tsx
+!frontend/src/*.ts
+!frontend/src/*.css

@@ -18,6 +18,7 @@ from data.seed import seed
 from .config import Settings
 from .main import create_app
 from .tables import dishes, restaurants
+from .web import mount_frontend
 
 ARCHIVE = "https://d2ufls9ug2ki79.cloudfront.net/uploaded/1797832421911-twiggy_genie_v1.zip"
 
@@ -80,8 +81,14 @@ async def serve():
     settings = Settings()
     if os.getenv("RENDER") == "true":
         validate_hosted(settings)
+        # The bundled UI can use MCP from the platform's own origin as well.
+        origin = f"https://{settings.render_external_hostname.lower()}"
+        if origin not in settings.allowed_origins:
+            settings.allowed_origins.append(origin)
     app = create_app(settings)
     try:
+        # Register the site last so API and MCP requests always reach their handlers.
+        mount_frontend(app)
         await bootstrap(app.state.engine)
         server = uvicorn.Server(
             uvicorn.Config(
